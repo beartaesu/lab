@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>분석항목 선택 - 시료별</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-box p {
+            margin: 5px 0;
+            color: #1976d2;
+        }
+        
+        .matrix-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .matrix-table th,
+        .matrix-table td {
+            border: 1px solid #ddd;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        
+        .matrix-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .matrix-table .sample-name {
+            background: #f5f5f5;
+            font-weight: 600;
+            text-align: left;
+            padding-left: 15px;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            min-width: 150px;
+            border-right: 2px solid #667eea;
+        }
+        
+        .matrix-table th.sample-name-header {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            left: 0;
+            z-index: 15;
+            min-width: 150px;
+            border-right: 2px solid #667eea;
+            vertical-align: middle;
+        }
+        
+        .matrix-table th.item-header-vertical {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            min-width: 40px;
+            max-width: 50px;
+            height: 120px;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 13px;
+            vertical-align: bottom;
+            position: relative;
+        }
+        
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            white-space: nowrap;
+            display: inline-block;
+            letter-spacing: 0px;
+        }
+        
+        .basic-item-vertical {
+            color: #ffeb3b;
+            font-size: 16px;
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .matrix-table input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .matrix-table .custom-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .matrix-table tr:hover td:not(.sample-name) {
+            background: #f9f9f9;
+        }
+        
+        .matrix-table tbody tr {
+            height: 50px;
+        }
+        
+        .matrix-table td {
+            vertical-align: middle;
+        }
+        
+        .basic-item {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-back {
+            background: #9e9e9e;
+            color: white;
+        }
+        
+        .btn-back:hover {
+            background: #757575;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-select-all {
+            padding: 8px 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        .btn-select-all:hover {
+            background: #45a049;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 분석항목 선택 (시료별)</h1>
+        <p class="subtitle">각 시료별로 필요한 분석항목을 선택하세요</p>
+        
+        <div class="info-box">
+            <p><strong>📋 의뢰 정보</strong></p>
+            <p>날짜: <strong>{{ request_date }}</strong> | 업체명: <strong>{{ client_name }}</strong> | 업체명상세: <strong>{{ client_name_detail }}</strong> | 의뢰번호: <strong>{{ client_id }}</strong> | 시료 수: <strong>{{ sample_names|length }}개</strong></p>
+            <p>시료명: {{ sample_names|join(', ') }}</p>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <strong>💡 사용 방법:</strong>
+            <ul style="margin-left: 20px; margin-top: 5px; color: #666;">
+                <li>각 시료(행)별로 필요한 분석항목(열)에 체크하세요</li>
+                <li>시료명 열은 고정되어 있어 가로 스크롤해도 보입니다</li>
+                <li><strong>행 전체선택</strong>: 해당 시료의 모든 항목을 한번에 선택</li>
+                <li><strong>열 전체선택</strong>: 해당 항목을 모든 시료에 한번에 선택</li>
+                <li>하단에 추가 항목명을 입력하면 해당 열의 체크박스와 전체선택이 활성화됩니다</li>
+            </ul>
+        </div>
+        
+        <div style="margin-bottom: 15px; text-align: center;">
+            <button type="button" class="btn-small" onclick="selectAllMatrix()" style="padding: 10px 20px; background: #4caf50; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 10px;">
+                ✓ 전체 선택
+            </button>
+            <button type="button" class="btn-small" onclick="deselectAllMatrix()" style="padding: 10px 20px; background: #f44336; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                ✗ 전체 해제
+            </button>
+        </div>
+        
+        <form id="itemSelectionForm">
+            <div class="matrix-container">
+                <table class="matrix-table">
+                    <thead>
+                        <!-- 첫 번째 헤더 행 -->
+                        <tr>
+                            <th class="sample-name-header" rowspan="3">시료명</th>
+                            <th rowspan="3" style="min-width: 80px;">선택된<br>항목 수</th>
+                            <th rowspan="3" style="min-width: 80px;">전체선택<br>(행)</th>
+                            {% for item in items %}
+                            <th class="item-header-vertical" rowspan="2">
+                                <div class="vertical-text">{{ item }}</div>
+                                {% if item in basic_items %}
+                                <span class="basic-item-vertical">★</span>
+                                {% endif %}
+                            </th>
+                            {% endfor %}
+                            <th colspan="10" style="background: #667eea; color: white; font-weight: 600; border-left: 3px solid #fff;">추가 분석항목 (직접 입력)</th>
+                        </tr>
+                        <!-- 두 번째 헤더 행: 추가 항목 입력 필드만 -->
+                        <tr>
+                            {% for i in range(10) %}
+                            <th style="background: #7c8ef5; padding: 5px;">
+                                <input type="text" 
+                                       class="custom-input custom-item-name" 
+                                       placeholder="항목{{ i + 1 }}"
+                                       data-custom="{{ i }}"
+                                       style="width: 60px; padding: 4px; font-size: 11px; border: 1px solid #ddd; border-radius: 4px; text-align: center;">
+                            </th>
+                            {% endfor %}
+                        </tr>
+                        <!-- 세 번째 헤더 행: 열 전체선택 체크박스 -->
+                        <tr>
+                            {% for item in items %}
+                            <th style="text-align: center; background: #7c8ef5; padding: 8px;">
+                                <input type="checkbox" 
+                                       class="select-all-col"
+                                       data-item="{{ item }}"
+                                       onchange="toggleColAll(this, '{{ item }}')">
+                            </th>
+                            {% endfor %}
+                            {% for i in range(10) %}
+                            <th style="text-align: center; background: #7c8ef5; padding: 8px;">
+                                <input type="checkbox" 
+                                       class="select-all-col-custom"
+                                       data-custom="{{ i }}"
+                                       onchange="toggleColCustomAll(this, {{ i }})"
+                                       disabled>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sample in sample_names %}
+                        {% set sample_idx = loop.index0 %}
+                        <tr>
+                            <td class="sample-name">{{ sample }}</td>
+                            <td style="text-align: center; font-weight: bold; color: #667eea; font-size: 18px;">
+                                <span class="item-count" data-sample="{{ sample_idx }}">0</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <input type="checkbox" 
+                                       class="select-all-row"
+                                       onchange="toggleRowAll(this, {{ sample_idx }})">
+                            </td>
+                            {% for item in items %}
+                            <td>
+                                <input type="checkbox" 
+                                       class="item-checkbox"
+                                       data-sample="{{ sample_idx }}"
+                                       data-item="{{ item }}"
+                                       data-is-body="true"
+                                       onchange="updateItemCount({{ sample_idx }})">
+                            </td>
+                            {% endfor %}
+                            <!-- 추가 항목 체크박스 10개 -->
+                            {% for i in range(10) %}
+                            <td>
+                                <input type="checkbox" 
+                                       class="custom-checkbox"
+                                       data-sample="{{ sample_idx }}"
+                                       data-custom="{{ i }}"
+                                       data-is-body="true"
+                                       onchange="updateItemCount({{ sample_idx }})"
+                                       disabled>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="btn btn-back" onclick="goBack()">← 이전 단계</button>
+                <button type="submit" class="btn btn-generate">📊 엑셀 파일 생성</button>
+            </div>
+            
+            <div class="loading" id="loading">⏳ 엑셀 파일 생성 중...</div>
+        </form>
+        
+        <div class="error" id="error"></div>
+    </div>
+    
+    <script>
+        // 폼 데이터 저장
+        const formData = {
+            request_date: '{{ request_date }}',
+            client_name: '{{ client_name }}',
+            client_name_detail: '{{ client_name_detail }}',
+            client_id: '{{ client_id }}',
+            sample_names: {{ sample_names|tojson }},
+            save_location: '{{ save_location }}',
+            save_to_nas: {{ save_to_nas|tojson }}
+        };
+        
+        // 항목 개수 업데이트 - data-is-body 속성이 있는 체크박스만 카운트
+        function updateItemCount(sampleIndex) {
+            const itemCheckboxes = document.querySelectorAll(`input.item-checkbox[data-sample="${sampleIndex}"][data-is-body="true"]:checked`);
+            const customCheckboxes = document.querySelectorAll(`input.custom-checkbox[data-sample="${sampleIndex}"][data-is-body="true"]:checked`);
+            const total = itemCheckboxes.length + customCheckboxes.length;
+            
+            const countSpan = document.querySelector(`.item-count[data-sample="${sampleIndex}"]`);
+            if (countSpan) {
+                countSpan.textContent = total;
+            }
+        }
+        
+        // 모든 시료의 항목 개수 업데이트
+        function updateAllItemCounts() {
+            const sampleNames = {{ sample_names|tojson }};
+            sampleNames.forEach((_, index) => {
+                updateItemCount(index);
+            });
+        }
+        
+        // 행 전체 선택/해제 (시료별)
+        function toggleRowAll(checkbox, sampleIndex) {
+            // 기본 항목 체크박스 (data-is-body 속성이 있는 것만)
+            const itemCheckboxes = document.querySelectorAll(`input.item-checkbox[data-sample="${sampleIndex}"][data-is-body="true"]`);
+            itemCheckboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+            });
+            
+            // 커스텀 항목 체크박스 (활성화된 것만)
+            const customCheckboxes = document.querySelectorAll(`input.custom-checkbox[data-sample="${sampleIndex}"][data-is-body="true"]`);
+            customCheckboxes.forEach(cb => {
+                if (!cb.disabled) {
+                    cb.checked = checkbox.checked;
+                }
+            });
+            
+            updateItemCount(sampleIndex);
+        }
+        
+        // 열 전체 선택/해제 (기본 항목별)
+        function toggleColAll(checkbox, itemName) {
+            const checkboxes = document.querySelectorAll(`input.item-checkbox[data-item="${itemName}"][data-is-body="true"]`);
+            checkboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+            });
+            updateAllItemCounts();
+        }
+        
+        // 열 전체 선택/해제 (커스텀 항목별)
+        function toggleColCustomAll(checkbox, customIndex) {
+            const checkboxes = document.querySelectorAll(`input.custom-checkbox[data-custom="${customIndex}"][data-is-body="true"]`);
+            checkboxes.forEach(cb => {
+                if (!cb.disabled) {
+                    cb.checked = checkbox.checked;
+                }
+            });
+            updateAllItemCounts();
+        }
+        
+        // 매트릭스 전체 선택
+        function selectAllMatrix() {
+            // 모든 기본 항목 체크박스 (data-is-body 속성이 있는 것만)
+            document.querySelectorAll('.item-checkbox[data-is-body="true"]').forEach(cb => {
+                cb.checked = true;
+            });
+            
+            // 활성화된 커스텀 항목 체크박스
+            document.querySelectorAll('.custom-checkbox[data-is-body="true"]').forEach(cb => {
+                if (!cb.disabled) {
+                    cb.checked = true;
+                }
+            });
+            
+            // 모든 행 전체선택 체크박스도 체크
+            document.querySelectorAll('.select-all-row').forEach(cb => {
+                cb.checked = true;
+            });
+            
+            // 헤더의 열 전체선택 체크박스도 체크
+            document.querySelectorAll('.select-all-col').forEach(cb => {
+                cb.checked = true;
+            });
+            document.querySelectorAll('.select-all-col-custom').forEach(cb => {
+                if (!cb.disabled) {
+                    cb.checked = true;
+                }
+            });
+            
+            updateAllItemCounts();
+        }
+        
+        // 매트릭스 전체 해제
+        function deselectAllMatrix() {
+            // 모든 체크박스 해제 (data-is-body 속성이 있는 것만)
+            document.querySelectorAll('.item-checkbox[data-is-body="true"]').forEach(cb => {
+                cb.checked = false;
+            });
+            document.querySelectorAll('.custom-checkbox[data-is-body="true"]').forEach(cb => {
+                cb.checked = false;
+            });
+            
+            // 모든 행 전체선택 체크박스도 해제
+            document.querySelectorAll('.select-all-row').forEach(cb => {
+                cb.checked = false;
+            });
+            
+            // 헤더의 열 전체선택 체크박스도 해제
+            document.querySelectorAll('.select-all-col').forEach(cb => {
+                cb.checked = false;
+            });
+            document.querySelectorAll('.select-all-col-custom').forEach(cb => {
+                cb.checked = false;
+            });
+            
+            updateAllItemCounts();
+        }
+        
+        // 추가 항목 입력 시 체크박스 활성화
+        document.querySelectorAll('.custom-item-name').forEach(input => {
+            input.addEventListener('input', function() {
+                const customIndex = this.dataset.custom;
+                const checkboxes = document.querySelectorAll(`.custom-checkbox[data-custom="${customIndex}"][data-is-body="true"]`);
+                const selectAllCheckbox = document.querySelector(`.select-all-col-custom[data-custom="${customIndex}"]`);
+                
+                if (this.value.trim()) {
+                    checkboxes.forEach(cb => cb.disabled = false);
+                    if (selectAllCheckbox) selectAllCheckbox.disabled = false;
+                } else {
+                    checkboxes.forEach(cb => {
+                        cb.disabled = true;
+                        cb.checked = false;
+                    });
+                    if (selectAllCheckbox) {
+                        selectAllCheckbox.disabled = true;
+                        selectAllCheckbox.checked = false;
+                    }
+                    updateAllItemCounts();
+                }
+            });
+        });
+        
+        // 이전 단계로
+        function goBack() {
+            window.history.back();
+        }
+        
+        // 폼 제출
+        document.getElementById('itemSelectionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const submitBtn = document.querySelector('.btn-generate');
+            
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            submitBtn.disabled = true;
+            
+            try {
+                // 시료별 항목 수집
+                const sampleItems = {};
+                const sampleNames = {{ sample_names|tojson }};
+                const tbody = document.querySelector('tbody');
+                
+                // 추가 항목명 수집
+                const customItemNames = {};
+                document.querySelectorAll('.custom-item-name').forEach(input => {
+                    const customIndex = input.dataset.custom;
+                    const itemName = input.value.trim();
+                    if (itemName) {
+                        customItemNames[customIndex] = itemName;
+                    }
+                });
+                
+                sampleNames.forEach((sampleName, sampleIndex) => {
+                    sampleItems[sampleName] = [];
+                    
+                    // data-is-body 속성이 있는 기본 항목 체크박스만 선택
+                    const itemCheckboxes = document.querySelectorAll(`input.item-checkbox[data-sample="${sampleIndex}"][data-is-body="true"]:checked`);
+                    console.log(`시료 ${sampleName} (index: ${sampleIndex}): ${itemCheckboxes.length}개 기본항목 체크됨`);
+                    
+                    itemCheckboxes.forEach(cb => {
+                        const itemName = cb.getAttribute('data-item');
+                        if (itemName) {
+                            sampleItems[sampleName].push(itemName);
+                            console.log(`  - 기본항목: ${itemName}`);
+                        }
+                    });
+                    
+                    // data-is-body 속성이 있는 추가 항목 체크박스만 선택
+                    const customCheckboxes = document.querySelectorAll(`input.custom-checkbox[data-sample="${sampleIndex}"][data-is-body="true"]:checked`);
+                    console.log(`시료 ${sampleName}: ${customCheckboxes.length}개 추가항목 체크됨`);
+                    
+                    customCheckboxes.forEach(cb => {
+                        const customIndex = cb.getAttribute('data-custom');
+                        if (customItemNames[customIndex]) {
+                            sampleItems[sampleName].push(customItemNames[customIndex]);
+                            console.log(`  - 추가항목: ${customItemNames[customIndex]}`);
+                        }
+                    });
+                    
+                    console.log(`${sampleName} 최종: ${sampleItems[sampleName].length}개 항목`);
+                });
+                
+                // 서버로 전송
+                const requestData = {
+                    ...formData,
+                    sample_items: sampleItems
+                };
+                
+                console.log('서버로 전송할 데이터:', requestData);
+                
+                const response = await fetch('/generate-matrix', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || '엑셀 생성에 실패했습니다.');
+                }
+                
+                // 파일 다운로드
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `시험결과_${formData.client_name}_${new Date().getTime()}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                // 성공 후 메인 페이지로
+                alert('✅ 엑셀 파일이 생성되었습니다!');
+                window.location.href = '/';
+                
+            } catch (err) {
+                error.textContent = '❌ ' + err.message;
+                error.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

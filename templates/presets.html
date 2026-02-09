@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>업체 프리셋 관리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .nav-buttons a {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 0 10px;
+        }
+        
+        .presets-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .presets-table th,
+        .presets-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .presets-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .presets-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .btn-delete {
+            padding: 5px 10px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+        
+        .btn-load {
+            padding: 5px 10px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+        
+        .btn-load:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 업체 프리셋 관리</h1>
+        
+        <div class="nav-buttons">
+            <a href="/">← 메인으로 돌아가기</a>
+        </div>
+        
+        <table class="presets-table">
+            <thead>
+                <tr>
+                    <th>업체명</th>
+                    <th>시료수</th>
+                    <th>저장위치</th>
+                    <th>분석항목 수</th>
+                    <th>사용횟수</th>
+                    <th>마지막 사용</th>
+                    <th>작업</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for preset in presets %}
+                <tr>
+                    <td><strong>{{ preset.client_name }}</strong></td>
+                    <td>{{ preset.sample_count }}개</td>
+                    <td>
+                        {% if preset.save_location == 'unreceived' %}
+                        미접수
+                        {% else %}
+                        측정인
+                        {% endif %}
+                    </td>
+                    <td>{{ preset.item_count }}개</td>
+                    <td>{{ preset.use_count }}회</td>
+                    <td>{{ preset.last_used_date }}</td>
+                    <td>
+                        <button class="btn-load" onclick="loadPreset('{{ preset.client_name }}')">불러오기</button>
+                        <button class="btn-delete" onclick="deletePreset('{{ preset.client_name }}')">삭제</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        function loadPreset(clientName) {
+            // 메인 페이지로 이동하면서 업체명 전달
+            window.location.href = `/?client=${encodeURIComponent(clientName)}`;
+        }
+        
+        async function deletePreset(clientName) {
+            if (!confirm(`"${clientName}" 프리셋을 삭제하시겠습니까?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/client-preset/${encodeURIComponent(clientName)}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('프리셋이 삭제되었습니다.');
+                    location.reload();
+                } else {
+                    alert('삭제 실패');
+                }
+            } catch (err) {
+                alert('오류 발생: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

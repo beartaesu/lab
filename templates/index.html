@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>시험결과 엑셀 생성기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        .sidebar {
+            width: 400px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .items-section {
+            margin-top: 30px;
+        }
+        
+        .items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .items-header h3 {
+            color: #333;
+        }
+        
+        .select-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .btn-small:hover {
+            background: #e0e0e0;
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .item-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .item-checkbox:hover {
+            background: #f0f0ff;
+            border-color: #667eea;
+        }
+        
+        .item-checkbox input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .item-checkbox label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+            flex: 1;
+            font-size: 12pt;
+        }
+        
+        .sidebar h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .custom-items-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .custom-items-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 12pt;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .custom-items-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-add-custom {
+            width: 100%;
+            padding: 10px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12pt;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .btn-add-custom:hover {
+            background: #45a049;
+        }
+        
+        .custom-item-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin: 5px 5px 5px 0;
+            font-size: 11pt;
+        }
+        
+        .custom-item-tag .remove-btn {
+            margin-left: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #c62828;
+        }
+        
+        .custom-items-list {
+            margin-top: 10px;
+            min-height: 40px;
+        }
+        
+        .submit-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .btn-generate {
+            padding: 15px 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-box p {
+            margin: 5px 0;
+            color: #1976d2;
+        }
+        
+        .autocomplete-wrapper {
+            position: relative;
+        }
+        
+        .autocomplete-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .autocomplete-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .autocomplete-item:hover {
+            background: #f0f0ff;
+        }
+        
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+        
+        .preset-info {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- 메인 컨텐츠 -->
+        <div class="container" style="max-width: 900px; margin: 0 auto;">
+            <h1>🧪 시험결과 엑셀 생성기</h1>
+            <p class="subtitle">기본 정보와 시료명을 입력하세요</p>
+            
+            <!-- 올해 기본항목 통계 -->
+            <div class="info-box">
+                <p><strong>📊 올해 기본항목 누계 ({{ yearly_stats.year }}년)</strong></p>
+                <p>
+                    {% for item, count in yearly_stats.item_stats.items() %}
+                    {{ item }}: {{ count }}개 &nbsp;&nbsp;
+                    {% endfor %}
+                    | <strong>총 {{ yearly_stats.total }}개</strong>
+                </p>
+                <p>
+                    <a href="/stats" style="color: #1976d2; text-decoration: none;">📈 상세 통계 보기</a> | 
+                    <a href="/presets" style="color: #1976d2; text-decoration: none;">📋 업체 프리셋 관리</a> |
+                    <a href="/csv-viewer" style="color: #1976d2; text-decoration: none;">📄 CSV 파일 보기</a> |
+                    <a href="/excel-viewer" style="color: #1976d2; text-decoration: none;">📊 엑셀 조회/수정</a> |
+                    <a href="#" onclick="checkCSVStatus(); return false;" style="color: #1976d2; text-decoration: none;">📁 CSV 파일 상태</a>
+                </p>
+            </div>
+            
+            <form id="excelForm">
+                <div class="form-group">
+                    <label for="request_date">
+                        의뢰 날짜 *
+                    </label>
+                    <input type="date" id="request_date" name="request_date" required onchange="updateRequestNumber()"
+                           style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+                    <div style="margin-top: 5px; font-size: 0.85em; color: #666;">
+                        💡 파일명과 폴더명에 사용될 날짜입니다
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="save_location">저장 위치 *</label>
+                    <select id="save_location" name="save_location" onchange="updateRequestNumber()" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+                        {% for location in location_options %}
+                        <option value="{{ location.key }}" {% if location.key == 'measurer' %}selected{% endif %}>
+                            {{ location.name }}
+                            {% if location.connected %}✓{% else %}⚠{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div style="margin-top: 8px; font-size: 0.85em; color: #666;">
+                        <label style="display: flex; align-items: center; cursor: pointer; font-weight: normal;">
+                            <input type="checkbox" id="save_to_nas" name="save_to_nas" checked style="margin-right: 8px; width: 18px; height: 18px;">
+                            NAS 서버에 자동 저장 (폴더명: (의뢰번호) 기관명)
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="client_id">
+                        의뢰번호 * 
+                        {% if nas_connected %}
+                        <span style="color: #4caf50; font-size: 0.9em;">✓ NAS 연결됨</span>
+                        {% else %}
+                        <span style="color: #ff9800; font-size: 0.9em;">⚠ NAS 연결 안됨 (수동 입력)</span>
+                        {% endif %}
+                    </label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="client_id" name="client_id" required 
+                               placeholder="예: ENE-260116-012" 
+                               value="{{ next_request_number }}"
+                               style="flex: 1;">
+                        <button type="button" class="btn-small" onclick="refreshRequestNumber()" 
+                                title="의뢰번호 새로고침">🔄</button>
+                    </div>
+                    {% if recent_numbers %}
+                    <div id="recent-numbers" style="margin-top: 8px; font-size: 0.85em; color: #666;">
+                        최근 의뢰: 
+                        {% for num in recent_numbers[:3] %}
+                        <span style="margin-right: 10px;">{{ num }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div id="recent-numbers" style="margin-top: 8px; font-size: 0.85em; color: #666; display: none;"></div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="client_name">
+                        업체명 * 
+                        <span style="font-size: 0.85em; color: #666; font-weight: normal;">(정산표용 - 자동완성 지원)</span>
+                    </label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="client_name" name="client_name" required 
+                               placeholder="예: 이클렘" autocomplete="off">
+                        <div class="autocomplete-results" id="autocomplete-results"></div>
+                    </div>
+                    <div class="preset-info" id="preset-info" style="display: none;"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="client_name_detail">
+                        업체명상세 * 
+                        <span style="font-size: 0.85em; color: #666; font-weight: normal;">(폴더/파일명용)</span>
+                    </label>
+                    <input type="text" id="client_name_detail" name="client_name_detail" required 
+                           placeholder="예: 이클렘 A공장">
+                </div>
+                
+                <div class="form-group">
+                    <label for="sample_names">
+                        시료명 입력 * 
+                        <span style="font-size: 0.85em; color: #666; font-weight: normal;">(쉼표 또는 줄바꿈으로 구분)</span>
+                    </label>
+                    <textarea id="sample_names" name="sample_names" rows="5" required
+                              placeholder="예: 원수, 침전수, 여과수, 방류수&#10;또는 줄바꿈으로:&#10;원수&#10;침전수&#10;여과수"
+                              style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; font-family: inherit; resize: vertical;"></textarea>
+                    <div style="margin-top: 5px; font-size: 0.85em; color: #666;">
+                        💡 쉼표(,) 또는 줄바꿈으로 구분 | 시료명에 공백 포함 가능 (예: "처리수 1호")
+                    </div>
+                </div>
+                
+                <div class="submit-section">
+                    <button type="submit" class="btn-generate">➡️ 다음 단계 (분석항목 선택)</button>
+                    <div class="loading" id="loading">⏳ 처리 중...</div>
+                </div>
+            </form>
+            
+            <div class="error" id="error"></div>
+            <div class="success" id="success">✅ 다음 단계로 이동합니다!</div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPreset = null;
+        
+        // 업체명 자동완성
+        const clientNameInput = document.getElementById('client_name');
+        const autocompleteResults = document.getElementById('autocomplete-results');
+        const presetInfo = document.getElementById('preset-info');
+        
+        let autocompleteTimeout;
+        clientNameInput.addEventListener('input', function() {
+            clearTimeout(autocompleteTimeout);
+            const query = this.value.trim();
+            
+            if (query.length < 1) {
+                autocompleteResults.style.display = 'none';
+                return;
+            }
+            
+            autocompleteTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/api/client-search?q=${encodeURIComponent(query)}`);
+                    const clients = await response.json();
+                    
+                    if (clients.length > 0) {
+                        autocompleteResults.innerHTML = clients.map(name => 
+                            `<div class="autocomplete-item" data-client="${name}">${name}</div>`
+                        ).join('');
+                        autocompleteResults.style.display = 'block';
+                    } else {
+                        autocompleteResults.style.display = 'none';
+                    }
+                } catch (err) {
+                    console.error('자동완성 오류:', err);
+                }
+            }, 300);
+        });
+        
+        // 자동완성 항목 클릭
+        autocompleteResults.addEventListener('click', async function(e) {
+            if (e.target.classList.contains('autocomplete-item')) {
+                const clientName = e.target.dataset.client;
+                clientNameInput.value = clientName;
+                autocompleteResults.style.display = 'none';
+                
+                // 프리셋 불러오기
+                await loadClientPreset(clientName);
+            }
+        });
+        
+        // 외부 클릭 시 자동완성 닫기
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.autocomplete-wrapper')) {
+                autocompleteResults.style.display = 'none';
+            }
+        });
+        
+        // 업체 프리셋 불러오기
+        async function loadClientPreset(clientName) {
+            try {
+                const response = await fetch(`/api/client-preset/${encodeURIComponent(clientName)}`);
+                if (!response.ok) {
+                    currentPreset = null;
+                    presetInfo.style.display = 'none';
+                    return;
+                }
+                
+                const preset = await response.json();
+                currentPreset = preset;
+                
+                // 저장 위치 설정
+                document.getElementById('save_location').value = preset.save_location;
+                
+                // 의뢰번호 새로고침
+                await refreshRequestNumber();
+                
+                // 프리셋 정보 표시
+                presetInfo.innerHTML = `
+                    ✅ 저장된 프리셋 불러옴 
+                    (사용횟수: ${preset.use_count}회, 항목: ${preset.items.length}개)
+                `;
+                presetInfo.style.display = 'block';
+                presetInfo.style.color = '#4caf50';
+                
+            } catch (err) {
+                console.error('프리셋 불러오기 오류:', err);
+                currentPreset = null;
+                presetInfo.style.display = 'none';
+            }
+        }
+        
+        async function refreshRequestNumber() {
+            try {
+                const location = document.getElementById('save_location').value;
+                const date = document.getElementById('request_date').value;
+                const response = await fetch(`/api/next-number?location=${location}&date=${date}`);
+                const data = await response.json();
+                
+                document.getElementById('client_id').value = data.next_number;
+                
+                // 최근 의뢰 업데이트
+                const recentDiv = document.getElementById('recent-numbers');
+                if (recentDiv && data.recent_numbers && data.recent_numbers.length > 0) {
+                    const recentHtml = data.recent_numbers.slice(0, 3).map(num => 
+                        `<span style="margin-right: 10px;">${num}</span>`
+                    ).join('');
+                    recentDiv.innerHTML = '최근 의뢰: ' + recentHtml;
+                }
+                
+                console.log('NAS 연결:', data.nas_connected);
+                console.log('최근 의뢰:', data.recent_numbers);
+                
+            } catch (err) {
+                console.error('의뢰번호 새로고침 실패:', err);
+            }
+        }
+        
+        // 저장 위치 변경 시 의뢰번호 자동 업데이트
+        function updateRequestNumber() {
+            refreshRequestNumber();
+        }
+        
+        document.getElementById('excelForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const success = document.getElementById('success');
+            const submitBtn = document.querySelector('.btn-generate');
+            
+            // 초기화
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            success.style.display = 'none';
+            submitBtn.disabled = true;
+            
+            try {
+                const formData = new FormData(e.target);
+                
+                // 시료명 파싱
+                const sampleNamesText = formData.get('sample_names').trim();
+                if (!sampleNamesText) {
+                    throw new Error('시료명을 입력해주세요.');
+                }
+                
+                let sampleNames = [];
+                if (sampleNamesText.includes(',')) {
+                    sampleNames = sampleNamesText.split(',').map(s => s.trim()).filter(s => s);
+                } else {
+                    sampleNames = sampleNamesText.split('\n').map(s => s.trim()).filter(s => s);
+                }
+                
+                if (sampleNames.length === 0) {
+                    throw new Error('최소 1개 이상의 시료명을 입력해주세요.');
+                }
+                
+                // 세션 스토리지에 저장
+                const stepData = {
+                    request_date: formData.get('request_date'),
+                    client_name: formData.get('client_name'),
+                    client_name_detail: formData.get('client_name_detail'),
+                    client_id: formData.get('client_id'),
+                    sample_names: sampleNames,
+                    save_location: formData.get('save_location'),
+                    save_to_nas: document.getElementById('save_to_nas').checked
+                };
+                
+                // URL 파라미터로 전달
+                const params = new URLSearchParams({
+                    request_date: stepData.request_date,
+                    client_name: stepData.client_name,
+                    client_name_detail: stepData.client_name_detail,
+                    client_id: stepData.client_id,
+                    sample_names: sampleNames.join('|||'),  // 구분자로 연결
+                    save_location: stepData.save_location,
+                    save_to_nas: stepData.save_to_nas ? 'true' : 'false'
+                });
+                
+                // 2단계로 이동
+                window.location.href = '/item-selection?' + params.toString();
+                
+            } catch (err) {
+                error.textContent = '❌ ' + err.message;
+                error.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // URL 파라미터로 업체명이 전달된 경우 자동 로드
+        {% if preset_client %}
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('client_name').value = '{{ preset_client }}';
+            loadClientPreset('{{ preset_client }}');
+        });
+        {% endif %}
+        
+        // 페이지 로드 시 오늘 날짜 자동 설정
+        window.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('request_date').value = today;
+        });
+        
+        // CSV 파일 상태 확인
+        async function checkCSVStatus() {
+            try {
+                const response = await fetch('/api/csv-status');
+                const status = await response.json();
+                
+                let message = '📄 CSV 파일 상태\n\n';
+                message += `정산표: ${status.settlement_exists ? '✅ 존재' : '❌ 없음'}\n`;
+                message += `경로: ${status.settlement_path}\n\n`;
+                message += `항목정리: ${status.items_summary_exists ? '✅ 존재' : '❌ 없음'}\n`;
+                message += `경로: ${status.items_summary_path}\n\n`;
+                message += '엑셀 생성 시 자동으로 CSV 파일이 업데이트됩니다.';
+                
+                alert(message);
+            } catch (err) {
+                alert('CSV 상태 확인 실패: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

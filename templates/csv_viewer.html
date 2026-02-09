@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV 파일 뷰어</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .nav-buttons a {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 0 10px;
+        }
+        
+        .status-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 0.9em;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        tr:hover {
+            background: #f0f0ff;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+        
+        .download-btn {
+            padding: 8px 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        
+        .download-btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 CSV 파일 뷰어</h1>
+        
+        <div class="nav-buttons">
+            <a href="/">← 메인으로 돌아가기</a>
+            <a href="/stats">📈 통계 보기</a>
+        </div>
+        
+        <div class="status-box">
+            <p><strong>📁 CSV 파일 상태</strong></p>
+            <p>정산표: {% if csv_status.settlement_exists %}✅ 존재{% else %}❌ 없음{% endif %} - {{ csv_status.settlement_path }}</p>
+            <p>항목정리: {% if csv_status.items_summary_exists %}✅ 존재{% else %}❌ 없음{% endif %} - {{ csv_status.items_summary_path }}</p>
+        </div>
+        
+        <!-- 정산표 -->
+        <div class="section">
+            <h2>
+                📊 정산표 (최근 100개)
+                {% if csv_status.settlement_exists %}
+                <a href="{{ csv_status.settlement_path }}" class="download-btn" download>💾 다운로드</a>
+                {% endif %}
+            </h2>
+            
+            {% if settlement_data %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for key in settlement_data[0].keys() %}
+                            <th>{{ key }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in settlement_data %}
+                        <tr>
+                            {% for value in row.values() %}
+                            <td>{{ value }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="no-data">데이터가 없습니다. 엑셀을 생성하면 자동으로 기록됩니다.</div>
+            {% endif %}
+        </div>
+        
+        <!-- 항목정리 -->
+        <div class="section">
+            <h2>
+                📋 항목정리 (최근 100개)
+                {% if csv_status.items_summary_exists %}
+                <a href="{{ csv_status.items_summary_path }}" class="download-btn" download>💾 다운로드</a>
+                {% endif %}
+            </h2>
+            
+            {% if items_data %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for key in items_data[0].keys() %}
+                            <th>{{ key }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in items_data %}
+                        <tr>
+                            {% for value in row.values() %}
+                            <td>{{ value }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="no-data">데이터가 없습니다. 엑셀을 생성하면 자동으로 기록됩니다.</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
