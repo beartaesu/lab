@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import re
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.utils import get_column_letter
@@ -15,6 +16,86 @@ class ExcelGenerator:
         self.wb = Workbook()
         self.ws = self.wb.active
         self.items_data = {}  # 분석항목 데이터를 저장할 딕셔너리
+    
+    @staticmethod
+    def _korean_name(item_key):
+        """항목 키에서 괄호 안 영문 약어를 제거하여 한글명만 반환
+        예: '니켈과 그 화합물(Ni)' → '니켈과 그 화합물'
+            '총유기탄소(TOC)' → '총유기탄소'
+            '1,1-디클로로에틸렌' → '1,1-디클로로에틸렌' (변경 없음)
+        """
+        return re.sub(r'\([A-Za-z0-9²⁻μ/\-\s\.]+\)$', '', item_key).strip()
+    
+    def create_empty_excel(self, client_name, client_id, sample_names, output_path):
+        """
+        빈 엑셀 파일 생성 (항목 없이 기본 정보만)
+        나중에 엑셀 뷰어에서 항목 추가 가능
+        """
+        # 시트1: 시험결과
+        self.ws.title = "시험결과"
+        
+        # 열 너비 설정 (모든 열 12로 통일)
+        self.ws.column_dimensions['A'].width = 12
+        for col in ['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']:
+            self.ws.column_dimensions[col].width = 12
+        
+        # 헤더 생성
+        self._create_header(client_name, client_id)
+        
+        # 시료명만 표시 (항목은 나중에 추가)
+        self._create_empty_sample_section(sample_names)
+        
+        # 파일 저장 및 닫기
+        self.wb.save(output_path)
+        self.wb.close()
+    
+    def _create_empty_sample_section(self, sample_names):
+        """시료명만 있는 빈 섹션 생성"""
+        from openpyxl.styles import Border, Side, PatternFill, Font, Alignment
+        
+        thin_border = Border(
+            left=Side(style='thin'),
+            right=Side(style='thin'),
+            top=Side(style='thin'),
+            bottom=Side(style='thin')
+        )
+        
+        current_row = 6
+        
+        # 테이블 헤더
+        self.ws[f'A{current_row}'] = '시험결과'
+        self.ws.merge_cells(f'A{current_row}:E{current_row}')
+        self.ws[f'A{current_row}'].font = Font(bold=True)
+        self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
+        
+        for col in range(1, 6):
+            self.ws.cell(current_row, col).border = thin_border
+        
+        current_row += 1
+        
+        # Sample 헤더
+        self.ws[f'A{current_row}'] = 'Sample'
+        self.ws[f'A{current_row}'].font = Font(bold=True)
+        self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
+        self.ws[f'A{current_row}'].border = thin_border
+        self.ws[f'A{current_row}'].fill = PatternFill(start_color='E2EFDA', end_color='E2EFDA', fill_type='solid')
+        
+        current_row += 1
+        
+        # 정량한계 행
+        self.ws[f'A{current_row}'] = '정량한계'
+        self.ws[f'A{current_row}'].font = Font(bold=True)
+        self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
+        self.ws[f'A{current_row}'].border = thin_border
+        
+        current_row += 1
+        
+        # 시료명 행들
+        for sample_name in sample_names:
+            self.ws[f'A{current_row}'] = sample_name
+            self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
+            self.ws[f'A{current_row}'].border = thin_border
+            current_row += 1
         
     def create_excel(self, client_name, client_id, selected_items, sample_count, output_path, items_detail, sample_names=None):
         """
@@ -46,29 +127,29 @@ class ExcelGenerator:
         # 시트2: 분석항목 상세정보
         self._create_detail_sheet(selected_items, items_detail)
         
-        # 파일 저장
+        # 파일 저장 및 닫기
         self.wb.save(output_path)
+        self.wb.close()
         
     def _create_header(self, client_name, client_id):
         """헤더 부분 생성"""
         # A1: 시험결과
         self.ws['A1'] = '시험결과'
-        self.ws.merge_cells('A1:L1')
-        self.ws['A1'].font = Font(size=16, bold=True)
+        self.ws.merge_cells('A1:G1')
+        self.ws['A1'].font = Font(size=20, bold=True)
         self.ws['A1'].alignment = Alignment(horizontal='center', vertical='center')
-        self.ws.row_dimensions[1].height = 30
+        self.ws.row_dimensions[1].height = 35
         
         # A3: 기관명 및 의뢰번호
         self.ws['A3'] = f'기관명 : {client_name}'
-        self.ws.merge_cells('A3:E3')
+        self.ws.merge_cells('A3:C3')
         self.ws['A3'].font = Font(size=11)
         
         self.ws['A4'] = f'의뢰번호 : {client_id}'
-        self.ws.merge_cells('A4:E4')
+        self.ws.merge_cells('A4:C4')
         self.ws['A4'].font = Font(size=11)
         
-        # 로고 이미지 추가 (D3 위치)
-        # logo.png, logo.jpg, eurofins_logo.png 등의 파일명 지원
+        # 로고 이미지 추가 (E3 위치 - 병합 범위 밖)
         logo_files = ['logo.png', 'logo.jpg', 'logo.jpeg', 'eurofins_logo.png', 'company_logo.png']
         
         if IMAGE_SUPPORT:
@@ -76,13 +157,11 @@ class ExcelGenerator:
                 if os.path.exists(logo_file):
                     try:
                         img = Image(logo_file)
-                        # 이미지 크기 조정 (가로 150px, 세로 비율 유지)
                         img.width = 150
                         img.height = int(img.height * (150 / img.width)) if img.width > 0 else 50
-                        # 최대 높이 제한
                         if img.height > 60:
                             img.height = 60
-                        self.ws.add_image(img, 'D3')
+                        self.ws.add_image(img, 'E3')
                         break
                     except Exception as e:
                         print(f"로고 이미지 로드 실패: {e}")
@@ -98,29 +177,21 @@ class ExcelGenerator:
             bottom=Side(style='thin')
         )
         
-        # 기본항목과 커스텀항목 분리
-        basic_items = []
-        custom_items = []
+        # 모든 항목을 동일하게 처리 (기본/커스텀 구분 없음)
+        all_items = selected_items
         
-        for item in selected_items:
-            if item in self.items_data:
-                basic_items.append(item)
-            else:
-                custom_items.append(item)
-        
-        # 기본항목 처리
-        if basic_items:
+        if all_items:
             current_row = 6
             
             # 한 섹션에 표시할 최대 항목 수 (10개 또는 실제 항목 수 중 작은 값)
-            items_per_section = min(10, len(basic_items))
-            sections = (len(basic_items) + items_per_section - 1) // items_per_section
+            items_per_section = min(10, len(all_items))
+            sections = (len(all_items) + items_per_section - 1) // items_per_section
             
             for section_idx in range(sections):
                 # 섹션의 시작/끝 항목 인덱스
                 start_idx = section_idx * items_per_section
-                end_idx = min(start_idx + items_per_section, len(basic_items))
-                section_items = basic_items[start_idx:end_idx]
+                end_idx = min(start_idx + items_per_section, len(all_items))
+                section_items = all_items[start_idx:end_idx]
                 section_item_count = len(section_items)
                 
                 # 테이블 헤더
@@ -151,7 +222,8 @@ class ExcelGenerator:
                     
                     # 항목명 + 단위
                     unit = self.items_data[item][2] if item in self.items_data else "-"
-                    item_with_unit = f"{item}\n({unit})" if unit and unit != "-" else item
+                    display_name = self._korean_name(item)
+                    item_with_unit = f"{display_name}\n({unit})" if unit and unit != "-" else display_name
                     
                     self.ws[f'{col_letter}{current_row}'] = item_with_unit
                     self.ws[f'{col_letter}{current_row}'].alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
@@ -193,94 +265,6 @@ class ExcelGenerator:
                 # 섹션 사이 빈 행 (마지막 섹션 제외)
                 if section_idx < sections - 1:
                     current_row += 1
-        
-        # 추가항목 섹션
-        if custom_items:
-            # 빈 행 추가
-            if basic_items:
-                current_row += 1
-            else:
-                current_row = 6
-            
-            custom_item_count = len(custom_items)
-            
-            # 테이블 헤더
-            self.ws[f'A{current_row}'] = '시험결과'
-            end_col_letter = get_column_letter(1 + custom_item_count)
-            self.ws.merge_cells(f'A{current_row}:{end_col_letter}{current_row}')
-            self.ws[f'A{current_row}'].font = Font(bold=True)
-            self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
-            
-            # 헤더 테두리 적용
-            for col in range(1, 2 + custom_item_count):
-                self.ws.cell(current_row, col).border = thin_border
-            
-            current_row += 1
-            
-            # 추가항목 헤더 행 (A열에 Sample, B열부터 항목명) - 연한 초록색 배경
-            # A열: Sample
-            self.ws[f'A{current_row}'] = 'Sample'
-            self.ws[f'A{current_row}'].font = Font(bold=True)
-            self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
-            self.ws[f'A{current_row}'].border = thin_border
-            self.ws[f'A{current_row}'].fill = PatternFill(start_color='E2EFDA', end_color='E2EFDA', fill_type='solid')
-            
-            # B열부터 항목명 (연한 초록색 배경)
-            for item_idx, item in enumerate(custom_items):
-                col_idx = 2 + item_idx  # B열부터
-                col_letter = get_column_letter(col_idx)
-                
-                self.ws[f'{col_letter}{current_row}'] = item
-                self.ws[f'{col_letter}{current_row}'].alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-                self.ws[f'{col_letter}{current_row}'].border = thin_border
-                self.ws[f'{col_letter}{current_row}'].fill = PatternFill(start_color='E2EFDA', end_color='E2EFDA', fill_type='solid')
-            
-            current_row += 1
-            
-            # 정량한계 행 (배경색 없음)
-            self.ws[f'A{current_row}'] = '정량한계'
-            self.ws[f'A{current_row}'].font = Font(bold=True)
-            self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
-            self.ws[f'A{current_row}'].border = thin_border
-            
-            for item_idx in range(custom_item_count):
-                col_idx = 2 + item_idx
-                col_letter = get_column_letter(col_idx)
-                cell = self.ws[f'{col_letter}{current_row}']
-                cell.border = thin_border
-            
-            current_row += 1
-            
-            # 분석방법 행 (배경색 없음)
-            self.ws[f'A{current_row}'] = '분석방법'
-            self.ws[f'A{current_row}'].font = Font(bold=True)
-            self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
-            self.ws[f'A{current_row}'].border = thin_border
-            
-            for item_idx in range(custom_item_count):
-                col_idx = 2 + item_idx
-                col_letter = get_column_letter(col_idx)
-                cell = self.ws[f'{col_letter}{current_row}']
-                cell.border = thin_border
-            
-            current_row += 1
-            
-            # 시료 행들 생성
-            for sample_idx in range(sample_count):
-                sample_name = sample_names[sample_idx] if sample_idx < len(sample_names) else f'시료 {sample_idx + 1}'
-                
-                # A열: 시료명
-                self.ws[f'A{current_row}'] = sample_name
-                self.ws[f'A{current_row}'].alignment = Alignment(horizontal='center', vertical='center')
-                self.ws[f'A{current_row}'].border = thin_border
-                
-                # 추가항목 열들
-                for item_idx in range(custom_item_count):
-                    col_idx = 2 + item_idx
-                    col_letter = get_column_letter(col_idx)
-                    self.ws[f'{col_letter}{current_row}'].border = thin_border
-                
-                current_row += 1
         
     def _create_sample_rows(self, sample_count, total_items, sample_names):
         """시료명 입력 행 생성"""
@@ -354,7 +338,7 @@ class ExcelGenerator:
                 detail = items_detail[item]
                 
                 # A열: 항목명
-                cell_a = ws2.cell(current_row, 1, item)
+                cell_a = ws2.cell(current_row, 1, self._korean_name(item))
                 cell_a.alignment = Alignment(horizontal='center', vertical='center')
                 cell_a.border = thin_border
                 
@@ -440,7 +424,7 @@ class ExcelGenerator:
         
         for i, item in enumerate(selected_items, 1):
             ws3[f'A{row}'] = f'{i}.'
-            ws3[f'B{row}'] = item
+            ws3[f'B{row}'] = self._korean_name(item)
             row += 1
 
     def create_excel_matrix(self, client_name, client_id, sample_items, output_path, items_detail):
@@ -474,8 +458,9 @@ class ExcelGenerator:
             all_items.update(items)
         self._create_detail_sheet(list(all_items), items_detail)
         
-        # 파일 저장
+        # 파일 저장 및 닫기
         self.wb.save(output_path)
+        self.wb.close()
     
     def _create_analysis_table_matrix(self, sample_items, sample_names):
         """시료별 항목 매트릭스 기반 분석항목 테이블 생성 - 행: 시료, 열: 항목(10개씩)"""
@@ -561,7 +546,7 @@ class ExcelGenerator:
                 # 분석항목 배치 (B~K열, 최대 10개)
                 for idx, item in enumerate(section_items):
                     col_idx = 2 + idx  # B열부터
-                    self.ws.cell(row=current_row, column=col_idx, value=item)
+                    self.ws.cell(row=current_row, column=col_idx, value=self._korean_name(item))
                     self.ws.cell(row=current_row, column=col_idx).font = Font(size=10)
                     self.ws.cell(row=current_row, column=col_idx).alignment = Alignment(horizontal='center', vertical='center')
                     self.ws.cell(row=current_row, column=col_idx).border = thin_border
@@ -641,7 +626,7 @@ class ExcelGenerator:
         row += 1
         for sample_name, items in sample_items.items():
             ws_summary.cell(row=row, column=1, value=sample_name)
-            ws_summary.cell(row=row, column=2, value=', '.join(items))
+            ws_summary.cell(row=row, column=2, value=', '.join(self._korean_name(i) for i in items))
             ws_summary.cell(row=row, column=1).font = Font(bold=True)
             ws_summary.cell(row=row, column=1).fill = PatternFill(start_color="E3F2FD", end_color="E3F2FD", fill_type="solid")
             row += 1

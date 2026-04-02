@@ -262,8 +262,20 @@
             <button type="button" class="btn-small" onclick="selectAllMatrix()" style="padding: 10px 20px; background: #4caf50; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 10px;">
                 ✓ 전체 선택
             </button>
-            <button type="button" class="btn-small" onclick="deselectAllMatrix()" style="padding: 10px 20px; background: #f44336; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+            <button type="button" class="btn-small" onclick="deselectAllMatrix()" style="padding: 10px 20px; background: #f44336; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 20px;">
                 ✗ 전체 해제
+            </button>
+            <button type="button" onclick="selectGroupItems('general')" style="padding: 10px 20px; background: #2196f3; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 5px;">
+                📋 일반수질 선택
+            </button>
+            <button type="button" onclick="deselectGroupItems('general')" style="padding: 10px 20px; background: #90a4ae; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 20px;">
+                일반수질 해제
+            </button>
+            <button type="button" onclick="selectGroupItems('specific')" style="padding: 10px 20px; background: #ff9800; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 5px;">
+                ⚠ 특정유해 선택
+            </button>
+            <button type="button" onclick="deselectGroupItems('specific')" style="padding: 10px 20px; background: #90a4ae; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                특정유해 해제
             </button>
         </div>
         
@@ -382,6 +394,38 @@
             save_location: '{{ save_location }}',
             save_to_nas: {{ save_to_nas|tojson }}
         };
+        
+        // 일반/특정 항목 그룹
+        const generalItems = {{ general_items|tojson }};
+        const specificItems = {{ specific_items|tojson }};
+        
+        // 그룹별 항목 선택
+        function selectGroupItems(group) {
+            const items = group === 'general' ? generalItems : specificItems;
+            items.forEach(item => {
+                document.querySelectorAll('input.item-checkbox[data-is-body="true"]').forEach(cb => {
+                    if (cb.getAttribute('data-item') === item) cb.checked = true;
+                });
+                document.querySelectorAll('.select-all-col').forEach(cb => {
+                    if (cb.getAttribute('data-item') === item) cb.checked = true;
+                });
+            });
+            updateAllItemCounts();
+        }
+        
+        // 그룹별 항목 해제
+        function deselectGroupItems(group) {
+            const items = group === 'general' ? generalItems : specificItems;
+            items.forEach(item => {
+                document.querySelectorAll('input.item-checkbox[data-is-body="true"]').forEach(cb => {
+                    if (cb.getAttribute('data-item') === item) cb.checked = false;
+                });
+                document.querySelectorAll('.select-all-col').forEach(cb => {
+                    if (cb.getAttribute('data-item') === item) cb.checked = false;
+                });
+            });
+            updateAllItemCounts();
+        }
         
         // 항목 개수 업데이트 - data-is-body 속성이 있는 체크박스만 카운트
         function updateItemCount(sampleIndex) {

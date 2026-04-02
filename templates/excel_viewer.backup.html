@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>엑셀 파일 조회/수정</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .filter-section select,
+        .filter-section input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .filter-section button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .filter-section button:hover {
+            background: #5568d3;
+        }
+        
+        .file-list {
+            margin-bottom: 30px;
+        }
+        
+        .file-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .file-item.selected {
+            border-color: #667eea;
+            background: #e8ebff;
+        }
+        
+        .file-actions {
+            margin-top: 10px;
+            display: none;
+            gap: 10px;
+        }
+        
+        .file-item.selected .file-actions {
+            display: flex;
+        }
+        
+        .file-actions button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .btn-move {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .btn-move:hover {
+            background: #F57C00;
+        }
+        
+        .btn-rename {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-rename:hover {
+            background: #1976D2;
+        }
+        
+        .btn-items {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-items:hover {
+            background: #388E3C;
+        }
+        
+        .file-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .file-meta {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .excel-viewer {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .excel-viewer.active {
+            display: block;
+        }
+        
+        .excel-header {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .excel-table th,
+        .excel-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .excel-table th {
+            background: #E2EFDA;
+            font-weight: bold;
+        }
+        
+        .excel-table td input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .excel-table td input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .btn-save {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background: #45a049;
+        }
+        
+        .btn-cancel {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #da190b;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .items-checklist {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .items-checklist label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+        
+        .items-checklist label:hover {
+            background: #f5f5f5;
+        }
+        
+        .items-checklist input[type="checkbox"] {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 엑셀 파일 조회/수정</h1>
+        <p class="subtitle">NAS에 저장된 엑셀 파일을 조회하고 수정할 수 있습니다</p>
+        
+        <div class="filter-section">
+            <label>저장 위치:</label>
+            <select id="location">
+                <option value="measurer">측정인</option>
+                <option value="unreceived">미접수</option>
+            </select>
+            
+            <input type="text" id="search" placeholder="폴더명 또는 파일명 검색...">
+            
+            <button onclick="loadFiles()">🔍 검색</button>
+            <button onclick="syncCurrentLocation()" style="background: #FF9800;">🔄 현재 위치 동기화</button>
+            <button onclick="syncAllLocations()" style="background: #4CAF50;">🔄 전체 동기화</button>
+            <button onclick="location.href='/'">🏠 홈으로</button>
+        </div>
+        
+        <div id="message"></div>
+        
+        <div class="file-list" id="fileList">
+            <div class="loading">파일 목록을 불러오는 중...</div>
+        </div>
+        
+        <div class="excel-viewer" id="excelViewer">
+            <div class="excel-header" id="excelHeader"></div>
+            <div id="excelContent"></div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveChanges()">💾 저장</button>
+                <button class="btn btn-cancel" onclick="closeViewer()">❌ 닫기</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 위치 이동 모달 -->
+    <div class="modal" id="moveModal">
+        <div class="modal-content">
+            <div class="modal-header">📦 위치 이동</div>
+            <div class="modal-body">
+                <p>이 파일을 다른 위치로 이동하시겠습니까?</p>
+                <div class="form-group">
+                    <label>현재 위치:</label>
+                    <input type="text" id="currentLocation" readonly>
+                </div>
+                <div class="form-group">
+                    <label>이동할 위치:</label>
+                    <select id="targetLocation">
+                        <option value="measurer">측정인</option>
+                        <option value="unreceived">미접수</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-save" onclick="confirmMove()">이동</button>
+                <button class="btn btn-cancel" onclick="closeModal('moveModal')">취소</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 이름 변경 모달 -->
+    <div class="modal" id="renameModal">
+        <div class="modal-content">
+            <div class="modal-header">✏️ 이름 변경</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>폴더명:</label>
+                    <input type="text" id="newFolderName" placeholder="(ENE-260206-024) 업체명상세">
+                </div>
+                <div class="form-group">
+                    <label>파일명:</label>
+                    <input type="text" id="newFileName" placeholder="(ENE-260206-024) 업체명상세.xlsx">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-save" onclick="confirmRename()">변경</button>
+                <button class="btn btn-cancel" onclick="closeModal('renameModal')">취소</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 항목 관리 모달 -->
+    <div class="modal" id="itemsModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">🔧 분석항목 관리 <span id="checkedCount" style="font-size: 0.6em; color: #667eea; margin-left: 10px;">0개 선택</span></div>
+            <div class="modal-body">
+                <!-- 탭 -->
+                <div id="itemsTabs" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;"></div>
+                <!-- 체크리스트 -->
+                <div class="items-checklist" id="itemsChecklist"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-save" onclick="confirmItemsChange()">적용</button>
+                <button class="btn btn-cancel" onclick="closeModal('itemsModal')">취소</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentFile = null;
+        let excelData = null;
+        
+        // 페이지 로드 시 파일 목록 불러오기
+        window.addEventListener('DOMContentLoaded', function() {
+            loadFiles();
+        });
+        
+        async function loadFiles() {
+            const location = document.getElementById('location').value;
+            const search = document.getElementById('search').value;
+            const fileList = document.getElementById('fileList');
+            
+            fileList.innerHTML = '<div class="loading">파일 목록을 불러오는 중...</div>';
+            
+            try {
+                const response = await fetch(`/api/excel-files?location=${location}&search=${encodeURIComponent(search)}`);
+                const files = await response.json();
+                
+                if (files.length === 0) {
+                    fileList.innerHTML = '<p style="text-align: center; color: #666;">파일이 없습니다.</p>';
+                    return;
+                }
+                
+                fileList.innerHTML = '';
+                files.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    
+                    fileItem.innerHTML = `
+                        <div class="file-info">
+                            <div>
+                                <div class="file-name">📁 ${file.folder}</div>
+                                <div style="margin-top: 5px;">📄 ${file.filename}</div>
+                            </div>
+                            <div class="file-meta">
+                                <div>수정: ${file.modified}</div>
+                                <div>크기: ${(file.size / 1024).toFixed(1)} KB</div>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn-move">📦 위치 이동</button>
+                            <button class="btn-rename">✏️ 이름 변경</button>
+                            <button class="btn-items">🔧 항목 관리</button>
+                        </div>
+                    `;
+
+                    // 각 버튼에 이벤트 바인딩 (클로저로 file 캡처)
+                    fileItem.querySelector('.btn-move').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentFile = file;
+                        openMoveModal(e);
+                    });
+                    fileItem.querySelector('.btn-rename').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentFile = file;
+                        openRenameModal(e);
+                    });
+                    fileItem.querySelector('.btn-items').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openItemsModalForFile(file);
+                    });
+
+                    fileItem.addEventListener('click', () => selectFile(file));
+                    
+                    fileList.appendChild(fileItem);
+                });
+                
+            } catch (error) {
+                fileList.innerHTML = '<div class="error">파일 목록을 불러오는데 실패했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        async function selectFile(file) {
+            // 선택 표시
+            document.querySelectorAll('.file-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            currentFile = file;
+            
+            // 엑셀 데이터 로드
+            const viewer = document.getElementById('excelViewer');
+            const content = document.getElementById('excelContent');
+            content.innerHTML = '<div class="loading">파일을 불러오는 중...</div>';
+            viewer.classList.add('active');
+            
+            try {
+                const response = await fetch('/api/excel-data', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({filepath: file.filepath})
+                });
+                
+                excelData = await response.json();
+                
+                if (excelData.error) {
+                    content.innerHTML = `<div class="error">${excelData.error}</div>`;
+                    return;
+                }
+                
+                renderExcel(excelData);
+                
+            } catch (error) {
+                content.innerHTML = '<div class="error">파일을 불러오는데 실패했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        function renderExcel(data) {
+            const header = document.getElementById('excelHeader');
+            const content = document.getElementById('excelContent');
+            
+            header.innerHTML = `
+                <p><strong>업체명:</strong> ${data.client_name}</p>
+                <p><strong>의뢰번호:</strong> ${data.client_id}</p>
+            `;
+            
+            content.innerHTML = '';
+            
+            data.sections.forEach((section, sectionIdx) => {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.style.marginBottom = '30px';
+                
+                const table = document.createElement('table');
+                table.className = 'excel-table';
+                
+                // 헤더
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                section.headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+                
+                // 데이터 행
+                const tbody = document.createElement('tbody');
+                section.rows.forEach((row, rowIdx) => {
+                    const tr = document.createElement('tr');
+                    row.forEach((cell, colIdx) => {
+                        const td = document.createElement('td');
+                        
+                        if (colIdx === 0) {
+                            // 시료명은 수정 불가
+                            td.textContent = cell;
+                        } else {
+                            // 데이터는 수정 가능
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.value = cell;
+                            input.dataset.section = sectionIdx;
+                            input.dataset.row = rowIdx;
+                            input.dataset.col = colIdx;
+                            td.appendChild(input);
+                        }
+                        
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                
+                sectionDiv.appendChild(table);
+                content.appendChild(sectionDiv);
+            });
+        }
+        
+        async function saveChanges() {
+            if (!currentFile || !excelData) {
+                return;
+            }
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">저장 중...</div>';
+            
+            // 변경된 데이터 수집
+            const updates = [];
+            document.querySelectorAll('.excel-table input').forEach(input => {
+                const section = parseInt(input.dataset.section);
+                const row = parseInt(input.dataset.row);
+                const col = parseInt(input.dataset.col);
+                const value = input.value;
+                
+                // 원본 데이터와 비교
+                if (excelData.sections[section].rows[row][col] !== value) {
+                    updates.push({
+                        section: section,
+                        row: row,
+                        col: col,
+                        value: value
+                    });
+                }
+            });
+            
+            if (updates.length === 0) {
+                messageDiv.innerHTML = '<div class="error">변경된 내용이 없습니다.</div>';
+                setTimeout(() => messageDiv.innerHTML = '', 3000);
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/excel-update', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        filepath: currentFile.filepath,
+                        updates: updates
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageDiv.innerHTML = '<div class="success">✅ 저장되었습니다!</div>';
+                    setTimeout(() => messageDiv.innerHTML = '', 3000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">저장 실패: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error">저장 중 오류가 발생했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        function closeViewer() {
+            document.getElementById('excelViewer').classList.remove('active');
+            currentFile = null;
+            excelData = null;
+            
+            document.querySelectorAll('.file-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+        }
+        
+        // 모달 관련 함수들
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function openMoveModal(event) {
+            if (!currentFile) return;
+            
+            const location = document.getElementById('location').value;
+            document.getElementById('currentLocation').value = location === 'measurer' ? '측정인' : '미접수';
+            document.getElementById('targetLocation').value = location === 'measurer' ? 'unreceived' : 'measurer';
+            
+            document.getElementById('moveModal').classList.add('active');
+        }
+        
+        async function confirmMove() {
+            if (!currentFile) return;
+            
+            const targetLocation = document.getElementById('targetLocation').value;
+            const messageDiv = document.getElementById('message');
+            
+            messageDiv.innerHTML = '<div class="loading">이동 중...</div>';
+            closeModal('moveModal');
+            
+            try {
+                const response = await fetch('/api/excel-move', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        folder_path: currentFile.filepath.replace(currentFile.filename, '').slice(0, -1),
+                        target_location: targetLocation
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageDiv.innerHTML = '<div class="success">✅ 이동되었습니다!</div>';
+                    setTimeout(() => {
+                        messageDiv.innerHTML = '';
+                        loadFiles();
+                        closeViewer();
+                    }, 2000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">이동 실패: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error">이동 중 오류가 발생했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        function openRenameModal(event) {
+            if (!currentFile) return;
+            
+            document.getElementById('newFolderName').value = currentFile.folder;
+            document.getElementById('newFileName').value = currentFile.filename;
+            
+            document.getElementById('renameModal').classList.add('active');
+        }
+        
+        async function confirmRename() {
+            if (!currentFile) return;
+            
+            const newFolderName = document.getElementById('newFolderName').value.trim();
+            const newFileName = document.getElementById('newFileName').value.trim();
+            
+            if (!newFolderName || !newFileName) {
+                alert('폴더명과 파일명을 모두 입력해주세요.');
+                return;
+            }
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">변경 중...</div>';
+            closeModal('renameModal');
+            
+            try {
+                const response = await fetch('/api/excel-rename', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        folder_path: currentFile.filepath.replace(currentFile.filename, '').slice(0, -1),
+                        new_folder_name: newFolderName,
+                        new_file_name: newFileName
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageDiv.innerHTML = '<div class="success">✅ 변경되었습니다!</div>';
+                    setTimeout(() => {
+                        messageDiv.innerHTML = '';
+                        loadFiles();
+                        closeViewer();
+                    }, 2000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">변경 실패: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error">변경 중 오류가 발생했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        // 항목관리 관련 상태
+        let allAnalysisItems = [];   // 전체 항목 목록
+        let currentSampleNames = []; // 현재 파일의 시료명 목록
+        let activeTab = '__all__';   // 현재 활성 탭 ('__all__' 또는 시료명)
+        // tabChecked: { '__all__': Set, '시료명1': Set, ... }
+        let tabChecked = {};
+
+        async function openItemsModalForFile(file) {
+            // 파일 선택 없이 버튼에서 직접 호출 시 currentFile과 excelData 설정
+            currentFile = file;
+            excelData = null;
+            await openItemsModal();
+        }
+
+        async function openItemsModal(event) {
+            if (!currentFile) return;
+
+            // excelData가 없으면 먼저 로드
+            if (!excelData) {
+                try {
+                    const r = await fetch('/api/excel-data', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({filepath: currentFile.filepath})
+                    });
+                    excelData = await r.json();
+                } catch(e) {}
+            }
+
+            // 현재 등록된 항목 수집 (모든 섹션에서)
+            const currentItems = new Set();
+            if (excelData && excelData.sections) {
+                excelData.sections.forEach(section => {
+                    section.headers.forEach((header, idx) => {
+                        if (idx > 0) {
+                            const name = header.split('\n')[0].trim();
+                            if (name && name !== 'Sample') currentItems.add(name);
+                        }
+                    });
+                });
+            }
+
+            // 시료명 수집
+            currentSampleNames = [];
+            if (excelData && excelData.sections && excelData.sections[0]) {
+                excelData.sections[0].rows.forEach(row => {
+                    if (row[0]) currentSampleNames.push(row[0]);
+                });
+            }
+
+            // 전체 항목 목록 로드
+            try {
+                const response = await fetch('/api/analysis-items');
+                allAnalysisItems = await response.json();
+            } catch (e) {
+                alert('항목 목록을 불러올 수 없습니다.');
+                return;
+            }
+
+            // 탭 초기화
+            tabChecked = { '__all__': new Set(currentItems) };
+            currentSampleNames.forEach(name => {
+                tabChecked[name] = new Set(currentItems);
+            });
+            activeTab = '__all__';
+
+            renderItemsTabs();
+            renderItemsChecklist();
+            updateCheckedCount();
+
+            document.getElementById('itemsModal').classList.add('active');
+        }
+
+        function renderItemsTabs() {
+            const tabsEl = document.getElementById('itemsTabs');
+            tabsEl.innerHTML = '';
+
+            if (currentSampleNames.length < 2) {
+                tabsEl.style.display = 'none';
+                return;
+            }
+            tabsEl.style.display = 'flex';
+
+            // 전체 탭
+            const allTab = document.createElement('button');
+            allTab.textContent = '전체 공통';
+            allTab.style.cssText = `padding: 6px 14px; border-radius: 20px; border: 2px solid #667eea; cursor: pointer; font-size: 13px; transition: all 0.2s;`;
+            allTab.style.background = activeTab === '__all__' ? '#667eea' : 'white';
+            allTab.style.color = activeTab === '__all__' ? 'white' : '#667eea';
+            allTab.onclick = () => switchTab('__all__');
+            tabsEl.appendChild(allTab);
+
+            // 시료별 탭
+            currentSampleNames.forEach(name => {
+                const tab = document.createElement('button');
+                tab.textContent = name;
+                tab.style.cssText = `padding: 6px 14px; border-radius: 20px; border: 2px solid #4CAF50; cursor: pointer; font-size: 13px; transition: all 0.2s;`;
+                tab.style.background = activeTab === name ? '#4CAF50' : 'white';
+                tab.style.color = activeTab === name ? 'white' : '#4CAF50';
+                tab.onclick = () => switchTab(name);
+                tabsEl.appendChild(tab);
+            });
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            renderItemsTabs();
+            renderItemsChecklist();
+            updateCheckedCount();
+        }
+
+        function renderItemsChecklist() {
+            const checklist = document.getElementById('itemsChecklist');
+            checklist.innerHTML = '';
+
+            const checked = tabChecked[activeTab] || new Set();
+
+            allAnalysisItems.forEach(item => {
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = item;
+                checkbox.checked = checked.has(item);
+                if (checkbox.checked) label.style.background = '#e8f5e9';
+
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) {
+                        tabChecked[activeTab].add(item);
+                        label.style.background = '#e8f5e9';
+                    } else {
+                        tabChecked[activeTab].delete(item);
+                        label.style.background = '';
+                    }
+                    updateCheckedCount();
+                });
+
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(' ' + item));
+                checklist.appendChild(label);
+            });
+        }
+
+        function updateCheckedCount() {
+            const checked = tabChecked[activeTab] || new Set();
+            document.getElementById('checkedCount').textContent = `${checked.size}개 선택`;
+        }
+
+        async function confirmItemsChange() {
+            if (!currentFile) return;
+
+            // 시료가 1개 이하면 전체 공통 항목만 사용
+            let items = [];
+            let sample_items = null;
+
+            if (currentSampleNames.length < 2) {
+                items = [...(tabChecked['__all__'] || [])];
+            } else {
+                // 전체 공통 항목 (모든 시료에 적용)
+                const commonItems = tabChecked['__all__'] || new Set();
+
+                // 시료별 항목 = 공통 항목 + 시료별 추가 항목
+                sample_items = {};
+                currentSampleNames.forEach(name => {
+                    const sampleSet = new Set([...commonItems, ...(tabChecked[name] || [])]);
+                    sample_items[name] = [...sampleSet];
+                    items.push(...sampleSet);
+                });
+                items = [...new Set(items)]; // 중복 제거
+            }
+
+            if (items.length === 0) {
+                alert('최소 1개 이상의 항목을 선택해주세요.');
+                return;
+            }
+
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">항목 변경 중...</div>';
+            closeModal('itemsModal');
+
+            try {
+                const body = { filepath: currentFile.filepath, items };
+                if (sample_items) body.sample_items = sample_items;
+
+                const response = await fetch('/api/excel-items', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    messageDiv.innerHTML = '<div class="success">✅ 항목이 변경되었습니다!</div>';
+                    setTimeout(() => {
+                        messageDiv.innerHTML = '';
+                        selectFile(currentFile);
+                    }, 2000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">변경 실패: ${result.error}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error">변경 중 오류가 발생했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        // 정산표 동기화 함수들
+        async function syncCurrentLocation() {
+            const location = document.getElementById('location').value;
+            const locationName = location === 'measurer' ? '측정인' : '미접수';
+            
+            if (!confirm(`${locationName} 폴더의 모든 엑셀 파일을 스캔하여 정산표를 최신화하시겠습니까?\n시간이 다소 걸릴 수 있습니다.`)) {
+                return;
+            }
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">🔄 동기화 중... 잠시만 기다려주세요.</div>';
+            
+            try {
+                const response = await fetch('/api/sync-csv', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({location: location})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    let message = `✅ 동기화 완료!\n\n`;
+                    message += `총 ${result.total_files}개 파일 중 ${result.synced_count}개 동기화됨`;
+                    
+                    // 멀티시트 파일 개수 표시
+                    if (result.multi_sheet_count > 0) {
+                        message += `\n📑 멀티시트 파일: ${result.multi_sheet_count}개`;
+                    }
+                    
+                    if (result.failed_files && result.failed_files.length > 0) {
+                        message += `\n\n⚠️ 실패: ${result.failed_files.length}개`;
+                    }
+                    
+                    // 항목별 카운트 표시 (상위 10개)
+                    if (result.item_counts) {
+                        const items = Object.entries(result.item_counts).slice(0, 10);
+                        if (items.length > 0) {
+                            message += `\n\n📊 분석항목 TOP 10:\n`;
+                            items.forEach(([item, count]) => {
+                                message += `${item}: ${count}개\n`;
+                            });
+                        }
+                    }
+                    
+                    messageDiv.innerHTML = `<div class="success">${message.replace(/\n/g, '<br>')}</div>`;
+                    
+                    setTimeout(() => messageDiv.innerHTML = '', 10000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">동기화 실패: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error">동기화 중 오류가 발생했습니다.</div>';
+                console.error(error);
+            }
+        }
+        
+        async function syncAllLocations() {
+            if (!confirm('측정인과 미접수 폴더의 모든 엑셀 파일을 스캔하여 정산표를 최신화하시겠습니까?\n시간이 다소 걸릴 수 있습니다.')) {
+                return;
+            }
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">🔄 전체 동기화 중... 잠시만 기다려주세요.</div>';
+            
+            try {
+                const response = await fetch('/api/sync-all-csv', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    let message = `✅ 전체 동기화 완료!\n\n`;
+                    message += `총 ${result.total_files}개 파일 중 ${result.total_synced}개 동기화됨\n\n`;
+                    message += `📊 상세:\n`;
+                    message += `- 측정인: ${result.details.measurer.synced_count}/${result.details.measurer.total_files}개\n`;
+                    message += `- 미접수: ${result.details.unreceived.synced_count}/${result.details.unreceived.total_files}개`;
+                    
+                    // 멀티시트 파일 개수 합산
+                    const totalMultiSheet = (result.details.measurer.multi_sheet_count || 0) + 
+                                           (result.details.unreceived.multi_sheet_count || 0);
+                    if (totalMultiSheet > 0) {
+                        message += `\n\n📑 멀티시트 파일: ${totalMultiSheet}개`;
+                        message += `\n- 측정인: ${result.details.measurer.multi_sheet_count || 0}개`;
+                        message += `\n- 미접수: ${result.details.unreceived.multi_sheet_count || 0}개`;
+                    }
+                    
+                    // 전체 항목별 카운트 합산
+                    const allItemCounts = {};
+                    if (result.details.measurer.item_counts) {
+                        Object.entries(result.details.measurer.item_counts).forEach(([item, count]) => {
+                            allItemCounts[item] = (allItemCounts[item] || 0) + count;
+                        });
+                    }
+                    if (result.details.unreceived.item_counts) {
+                        Object.entries(result.details.unreceived.item_counts).forEach(([item, count]) => {
+                            allItemCounts[item] = (allItemCounts[item] || 0) + count;
+                        });
+                    }
+                    
+                    // 상위 10개 항목 표시
+                    const sortedItems = Object.entries(allItemCounts)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 10);
+                    
+                    if (sortedItems.length > 0) {
+                        message += `\n\n📊 분석항목 TOP 10:\n`;
+                        sortedItems.forEach(([item, count]) => {
+                            message += `${item}: ${count}개\n`;
+                        });
+                    }
+                    
+                    messageDiv.innerHTML = `<div class="success">${message.replace(/\n/g, '<br>')}</div>`;
+                    
+                    setTimeout(() => messageDiv.innerHTML = '', 10000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">동기화 실패: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error">동기화 중 오류가 발생했습니다.</div>';
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

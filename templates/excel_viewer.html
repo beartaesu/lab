@@ -428,13 +428,43 @@
     
     <!-- 항목 관리 모달 -->
     <div class="modal" id="itemsModal">
-        <div class="modal-content">
-            <div class="modal-header">🔧 분석항목 관리</div>
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">🔧 분석항목 관리 <span id="checkedCount" style="font-size: 0.6em; color: #667eea; margin-left: 10px;">0개 선택</span></div>
             <div class="modal-body">
-                <p><strong>현재 항목:</strong></p>
-                <div id="currentItems" style="margin-bottom: 20px; padding: 10px; background: #f5f5f5; border-radius: 8px;"></div>
-                
-                <p><strong>항목 추가/제거:</strong></p>
+                <!-- 탭 -->
+                <div id="itemsTabs" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;"></div>
+                <!-- 커스텀 항목 추가 -->
+                <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+                    <input type="text" id="customItemInput" placeholder="항목명 입력 (예: SS(0.2))" 
+                        style="flex: 1; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;"
+                        onkeydown="if(event.key==='Enter') addCustomItem()">
+                    <input type="text" id="customItemUnit" placeholder="단위 (예: mg/L)" 
+                        style="width: 100px; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;"
+                        onkeydown="if(event.key==='Enter') addCustomItem()">
+                    <button onclick="addCustomItem()" style="padding: 6px 14px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap;">+ 추가</button>
+                </div>
+                <!-- 비목 (출장비 등) 추가 -->
+                <div style="border: 2px solid #FF9800; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fff8e1;">
+                    <div style="font-size: 13px; font-weight: bold; color: #e65100; margin-bottom: 8px;">💰 비목 추가 (출장비, 기타 비용 등)</div>
+                    <div id="expenseList"></div>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="expenseNameInput" placeholder="비목명 (예: 출장비)" 
+                            style="flex: 1; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;"
+                            onkeydown="if(event.key==='Enter') document.getElementById('expenseAmountInput').focus()">
+                        <input type="number" id="expenseAmountInput" placeholder="금액" 
+                            style="width: 120px; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;"
+                            onkeydown="if(event.key==='Enter') addExpenseItem()">
+                        <button onclick="addExpenseItem()" style="padding: 6px 14px; background: #FF9800; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap;">+ 추가</button>
+                    </div>
+                </div>
+                <!-- 전체선택/해제 -->
+                <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <button onclick="selectAllItems()" style="padding: 5px 12px; background: #4caf50; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px;">✓ 전체선택</button>
+                    <button onclick="deselectAllItems()" style="padding: 5px 12px; background: #f44336; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px;">✗ 전체해제</button>
+                    <button onclick="selectGroupItems('general')" style="padding: 5px 12px; background: #2196f3; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px;">📋 일반수질</button>
+                    <button onclick="selectGroupItems('specific')" style="padding: 5px 12px; background: #ff9800; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px;">⚠ 특정유해</button>
+                </div>
+                <!-- 체크리스트 -->
                 <div class="items-checklist" id="itemsChecklist"></div>
             </div>
             <div class="modal-footer">
@@ -473,7 +503,6 @@
                 files.forEach(file => {
                     const fileItem = document.createElement('div');
                     fileItem.className = 'file-item';
-                    fileItem.onclick = () => selectFile(file);
                     
                     fileItem.innerHTML = `
                         <div class="file-info">
@@ -487,11 +516,29 @@
                             </div>
                         </div>
                         <div class="file-actions">
-                            <button class="btn-move" onclick="openMoveModal(event); event.stopPropagation();">📦 위치 이동</button>
-                            <button class="btn-rename" onclick="openRenameModal(event); event.stopPropagation();">✏️ 이름 변경</button>
-                            <button class="btn-items" onclick="openItemsModal(event); event.stopPropagation();">🔧 항목 관리</button>
+                            <button class="btn-move">📦 위치 이동</button>
+                            <button class="btn-rename">✏️ 이름 변경</button>
+                            <button class="btn-items">🔧 항목 관리</button>
                         </div>
                     `;
+
+                    // 각 버튼에 이벤트 바인딩 (클로저로 file 캡처)
+                    fileItem.querySelector('.btn-move').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentFile = file;
+                        openMoveModal(e);
+                    });
+                    fileItem.querySelector('.btn-rename').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentFile = file;
+                        openRenameModal(e);
+                    });
+                    fileItem.querySelector('.btn-items').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openItemsModalForFile(file);
+                    });
+
+                    fileItem.addEventListener('click', () => selectFile(file));
                     
                     fileList.appendChild(fileItem);
                 });
@@ -775,92 +822,363 @@
             }
         }
         
-        async function openItemsModal(event) {
-            if (!currentFile) return;
-            
-            // 현재 항목 표시
-            if (excelData && excelData.sections) {
-                const currentItems = [];
-                excelData.sections.forEach(section => {
-                    section.headers.forEach((header, idx) => {
-                        if (idx > 0) { // Sample 제외
-                            const itemName = header.split('\n')[0].trim();
-                            if (!currentItems.includes(itemName)) {
-                                currentItems.push(itemName);
-                            }
-                        }
-                    });
+        // 항목관리 관련 상태
+        let allAnalysisItems = [];   // 전체 항목 목록
+        let generalItems = [];       // 일반수질오염물질
+        let specificItems = [];      // 특정수질유해물질 32종
+        let currentSampleNames = []; // 현재 파일의 시료명 목록
+        let activeTab = '__all__';   // 현재 활성 탭 ('__all__' 또는 시료명)
+        // tabChecked: { '__all__': Set, '시료명1': Set, ... }
+        let tabChecked = {};
+
+        async function openItemsModalForFile(file) {
+            currentFile = file;
+            excelData = null;  // 전체 데이터는 필요할 때만 로드
+
+            // 항목관리 모달용 빠른 API 사용
+            let quickInfo = { items: [], sample_names: [] };
+            try {
+                const r = await fetch('/api/excel-items-quick', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({filepath: file.filepath})
                 });
-                
-                document.getElementById('currentItems').innerHTML = currentItems.join(', ') || '없음';
+                quickInfo = await r.json();
+            } catch(e) {}
+
+            await openItemsModal(quickInfo);
+        }
+
+        async function openItemsModal(quickInfo = null) {
+            if (!currentFile) return;
+
+            let currentItems = new Set();
+
+            if (quickInfo) {
+                // 빠른 API 결과 사용
+                quickInfo.items.forEach(name => currentItems.add(name));
+                currentSampleNames = quickInfo.sample_names || [];
+            } else {
+                // excelData에서 추출 (파일 뷰어에서 열린 경우)
+                if (!excelData) {
+                    try {
+                        const r = await fetch('/api/excel-data', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({filepath: currentFile.filepath})
+                        });
+                        excelData = await r.json();
+                    } catch(e) {}
+                }
+                if (excelData && excelData.sections) {
+                    excelData.sections.forEach(section => {
+                        section.headers.forEach((header, idx) => {
+                            if (idx > 0) {
+                                const name = header.split('\n')[0].trim();
+                                if (name && name !== 'Sample') currentItems.add(name);
+                            }
+                        });
+                    });
+                }
+                currentSampleNames = [];
+                if (excelData && excelData.sections && excelData.sections[0]) {
+                    excelData.sections[0].rows.forEach(row => {
+                        if (row[0]) currentSampleNames.push(row[0]);
+                    });
+                }
             }
-            
-            // 전체 항목 체크리스트 생성
-            const itemsChecklist = document.getElementById('itemsChecklist');
-            itemsChecklist.innerHTML = '<div class="loading">항목 목록 불러오는 중...</div>';
-            
+
+            // 전체 항목 목록 로드
             try {
                 const response = await fetch('/api/analysis-items');
-                const items = await response.json();
-                
-                itemsChecklist.innerHTML = '';
-                items.forEach(item => {
-                    const label = document.createElement('label');
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.value = item;
-                    
-                    label.appendChild(checkbox);
-                    label.appendChild(document.createTextNode(item));
-                    itemsChecklist.appendChild(label);
-                });
-                
-            } catch (error) {
-                itemsChecklist.innerHTML = '<div class="error">항목 목록을 불러올 수 없습니다.</div>';
+                const data = await response.json();
+                allAnalysisItems = data.items;
+                generalItems = data.general;
+                specificItems = data.specific;
+            } catch (e) {
+                alert('항목 목록을 불러올 수 없습니다.');
+                return;
             }
-            
+
+            // 탭 초기화
+            customItems = {};  // 커스텀 항목 초기화
+            expenseItems = [];  // 비목 초기화
+
+            // 기존 비목 로드 (정산표에서)
+            try {
+                const expRes = await fetch('/api/expense-items', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({filepath: currentFile.filepath})
+                });
+                const expData = await expRes.json();
+                if (expData.expenses) {
+                    expenseItems = expData.expenses;
+                }
+            } catch(e) {}
+
+            tabChecked = { '__all__': new Set(currentItems) };
+            currentSampleNames.forEach(name => {
+                tabChecked[name] = new Set(currentItems);
+            });
+            activeTab = '__all__';
+
+            renderItemsTabs();
+            renderItemsChecklist();
+            renderExpenseList();
+            updateCheckedCount();
+
             document.getElementById('itemsModal').classList.add('active');
         }
-        
+
+        function renderItemsTabs() {
+            const tabsEl = document.getElementById('itemsTabs');
+            tabsEl.innerHTML = '';
+
+            if (currentSampleNames.length < 2) {
+                tabsEl.style.display = 'none';
+                return;
+            }
+            tabsEl.style.display = 'flex';
+
+            // 전체 탭
+            const allTab = document.createElement('button');
+            allTab.textContent = '전체 공통';
+            allTab.style.cssText = `padding: 6px 14px; border-radius: 20px; border: 2px solid #667eea; cursor: pointer; font-size: 13px; transition: all 0.2s;`;
+            allTab.style.background = activeTab === '__all__' ? '#667eea' : 'white';
+            allTab.style.color = activeTab === '__all__' ? 'white' : '#667eea';
+            allTab.onclick = () => switchTab('__all__');
+            tabsEl.appendChild(allTab);
+
+            // 시료별 탭
+            currentSampleNames.forEach(name => {
+                const tab = document.createElement('button');
+                tab.textContent = name;
+                tab.style.cssText = `padding: 6px 14px; border-radius: 20px; border: 2px solid #4CAF50; cursor: pointer; font-size: 13px; transition: all 0.2s;`;
+                tab.style.background = activeTab === name ? '#4CAF50' : 'white';
+                tab.style.color = activeTab === name ? 'white' : '#4CAF50';
+                tab.onclick = () => switchTab(name);
+                tabsEl.appendChild(tab);
+            });
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            renderItemsTabs();
+            renderItemsChecklist();
+            updateCheckedCount();
+        }
+
+        function renderItemsChecklist() {
+            const checklist = document.getElementById('itemsChecklist');
+            checklist.innerHTML = '';
+
+            const checked = tabChecked[activeTab] || new Set();
+            const generalSet = new Set(generalItems);
+            const specificSet = new Set(specificItems);
+            let lastGroup = '';
+
+            allAnalysisItems.forEach(item => {
+                // 그룹 헤더 삽입
+                let group = '';
+                if (generalSet.has(item)) group = 'general';
+                else if (specificSet.has(item)) group = 'specific';
+                else group = 'etc';
+
+                if (group !== lastGroup) {
+                    const header = document.createElement('div');
+                    header.style.cssText = 'padding: 6px 10px; margin-top: 6px; font-size: 12px; font-weight: bold; color: white; border-radius: 4px;';
+                    if (group === 'general') {
+                        header.style.background = '#2196f3';
+                        header.textContent = '📋 일반수질오염물질';
+                    } else if (group === 'specific') {
+                        header.style.background = '#ff9800';
+                        header.textContent = '⚠ 특정수질유해물질 32종';
+                    } else {
+                        header.style.background = '#9e9e9e';
+                        header.textContent = '📎 기타 항목';
+                    }
+                    checklist.appendChild(header);
+                    lastGroup = group;
+                }
+
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = item;
+                checkbox.checked = checked.has(item);
+                if (checkbox.checked) label.style.background = '#e8f5e9';
+
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) {
+                        tabChecked[activeTab].add(item);
+                        label.style.background = '#e8f5e9';
+                    } else {
+                        tabChecked[activeTab].delete(item);
+                        label.style.background = '';
+                    }
+                    updateCheckedCount();
+                });
+
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(' ' + item));
+                checklist.appendChild(label);
+            });
+        }
+
+        function updateCheckedCount() {
+            const checked = tabChecked[activeTab] || new Set();
+            document.getElementById('checkedCount').textContent = `${checked.size}개 선택`;
+        }
+
+        function selectAllItems() {
+            const checked = tabChecked[activeTab] || new Set();
+            allAnalysisItems.forEach(item => checked.add(item));
+            tabChecked[activeTab] = checked;
+            renderItemsChecklist();
+            updateCheckedCount();
+        }
+
+        function deselectAllItems() {
+            tabChecked[activeTab] = new Set();
+            renderItemsChecklist();
+            updateCheckedCount();
+        }
+
+        function selectGroupItems(group) {
+            const items = group === 'general' ? generalItems : specificItems;
+            const checked = tabChecked[activeTab] || new Set();
+            items.forEach(item => checked.add(item));
+            tabChecked[activeTab] = checked;
+            renderItemsChecklist();
+            updateCheckedCount();
+        }
+
+        let customItems = {};  // {항목명: 단위}
+        let expenseItems = [];  // [{name: '출장비', amount: 50000}, ...]
+
+        function addExpenseItem() {
+            const nameInput = document.getElementById('expenseNameInput');
+            const amountInput = document.getElementById('expenseAmountInput');
+            const name = nameInput.value.trim();
+            const amount = parseInt(amountInput.value) || 0;
+
+            if (!name) { nameInput.focus(); return; }
+            if (!amount) { amountInput.focus(); return; }
+
+            // 중복 체크
+            const existing = expenseItems.findIndex(e => e.name === name);
+            if (existing >= 0) {
+                expenseItems[existing].amount = amount;
+            } else {
+                expenseItems.push({ name, amount });
+            }
+
+            nameInput.value = '';
+            amountInput.value = '';
+            nameInput.focus();
+            renderExpenseList();
+        }
+
+        function removeExpenseItem(idx) {
+            expenseItems.splice(idx, 1);
+            renderExpenseList();
+        }
+
+        function renderExpenseList() {
+            const list = document.getElementById('expenseList');
+            if (!expenseItems.length) { list.innerHTML = ''; return; }
+            list.innerHTML = expenseItems.map((e, i) => 
+                `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+                    <span style="flex:1;font-size:13px;">📌 ${e.name}</span>
+                    <span style="font-size:13px;color:#e65100;font-weight:bold;">₩${e.amount.toLocaleString()}</span>
+                    <button onclick="removeExpenseItem(${i})" style="background:none;border:none;cursor:pointer;color:#f44336;font-size:16px;">✕</button>
+                </div>`
+            ).join('');
+        }
+
+        function addCustomItem() {
+            const nameInput = document.getElementById('customItemInput');
+            const unitInput = document.getElementById('customItemUnit');
+            const name = nameInput.value.trim();
+            const unit = unitInput.value.trim() || '-';
+
+            if (!name) { nameInput.focus(); return; }
+            if (allAnalysisItems.includes(name)) {
+                // 이미 등록된 항목이면 체크만
+                tabChecked[activeTab].add(name);
+                renderItemsChecklist();
+                updateCheckedCount();
+                nameInput.value = '';
+                unitInput.value = '';
+                return;
+            }
+
+            // 커스텀 항목 추가
+            allAnalysisItems.push(name);
+            customItems[name] = unit;
+            tabChecked[activeTab].add(name);
+            renderItemsChecklist();
+            updateCheckedCount();
+            nameInput.value = '';
+            unitInput.value = '';
+        }
+
         async function confirmItemsChange() {
             if (!currentFile) return;
-            
-            const checkedItems = [];
-            document.querySelectorAll('#itemsChecklist input[type="checkbox"]:checked').forEach(cb => {
-                checkedItems.push(cb.value);
-            });
-            
-            if (checkedItems.length === 0) {
+
+            // 시료가 1개 이하면 전체 공통 항목만 사용
+            let items = [];
+            let sample_items = null;
+
+            if (currentSampleNames.length < 2) {
+                items = [...(tabChecked['__all__'] || [])];
+            } else {
+                // 전체 공통 항목 (모든 시료에 적용)
+                const commonItems = tabChecked['__all__'] || new Set();
+
+                // 시료별 항목 = 공통 항목 + 시료별 추가 항목
+                sample_items = {};
+                currentSampleNames.forEach(name => {
+                    const sampleSet = new Set([...commonItems, ...(tabChecked[name] || [])]);
+                    sample_items[name] = [...sampleSet];
+                    items.push(...sampleSet);
+                });
+                items = [...new Set(items)]; // 중복 제거
+            }
+
+            if (items.length === 0) {
                 alert('최소 1개 이상의 항목을 선택해주세요.');
                 return;
             }
-            
+
             const messageDiv = document.getElementById('message');
             messageDiv.innerHTML = '<div class="loading">항목 변경 중...</div>';
             closeModal('itemsModal');
-            
+
             try {
+                const body = { filepath: currentFile.filepath, items };
+                if (sample_items) body.sample_items = sample_items;
+                if (Object.keys(customItems).length > 0) body.custom_items = customItems;
+                if (expenseItems.length > 0) body.expense_items = expenseItems;
+
                 const response = await fetch('/api/excel-items', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        filepath: currentFile.filepath,
-                        items: checkedItems
-                    })
+                    body: JSON.stringify(body)
                 });
-                
+
                 const result = await response.json();
-                
+
                 if (result.success) {
                     messageDiv.innerHTML = '<div class="success">✅ 항목이 변경되었습니다!</div>';
                     setTimeout(() => {
                         messageDiv.innerHTML = '';
-                        selectFile(currentFile); // 새로고침
+                        selectFile(currentFile);
                     }, 2000);
                 } else {
                     messageDiv.innerHTML = `<div class="error">변경 실패: ${result.error}</div>`;
                 }
-                
             } catch (error) {
                 messageDiv.innerHTML = '<div class="error">변경 중 오류가 발생했습니다.</div>';
                 console.error(error);
@@ -892,13 +1210,29 @@
                     let message = `✅ 동기화 완료!\n\n`;
                     message += `총 ${result.total_files}개 파일 중 ${result.synced_count}개 동기화됨`;
                     
+                    // 멀티시트 파일 개수 표시
+                    if (result.multi_sheet_count > 0) {
+                        message += `\n📑 멀티시트 파일: ${result.multi_sheet_count}개`;
+                    }
+                    
                     if (result.failed_files && result.failed_files.length > 0) {
                         message += `\n\n⚠️ 실패: ${result.failed_files.length}개`;
                     }
                     
+                    // 항목별 카운트 표시 (상위 10개)
+                    if (result.item_counts) {
+                        const items = Object.entries(result.item_counts).slice(0, 10);
+                        if (items.length > 0) {
+                            message += `\n\n📊 분석항목 TOP 10:\n`;
+                            items.forEach(([item, count]) => {
+                                message += `${item}: ${count}개\n`;
+                            });
+                        }
+                    }
+                    
                     messageDiv.innerHTML = `<div class="success">${message.replace(/\n/g, '<br>')}</div>`;
                     
-                    setTimeout(() => messageDiv.innerHTML = '', 5000);
+                    setTimeout(() => messageDiv.innerHTML = '', 10000);
                 } else {
                     messageDiv.innerHTML = `<div class="error">동기화 실패: ${result.error}</div>`;
                 }
@@ -933,9 +1267,43 @@
                     message += `- 측정인: ${result.details.measurer.synced_count}/${result.details.measurer.total_files}개\n`;
                     message += `- 미접수: ${result.details.unreceived.synced_count}/${result.details.unreceived.total_files}개`;
                     
+                    // 멀티시트 파일 개수 합산
+                    const totalMultiSheet = (result.details.measurer.multi_sheet_count || 0) + 
+                                           (result.details.unreceived.multi_sheet_count || 0);
+                    if (totalMultiSheet > 0) {
+                        message += `\n\n📑 멀티시트 파일: ${totalMultiSheet}개`;
+                        message += `\n- 측정인: ${result.details.measurer.multi_sheet_count || 0}개`;
+                        message += `\n- 미접수: ${result.details.unreceived.multi_sheet_count || 0}개`;
+                    }
+                    
+                    // 전체 항목별 카운트 합산
+                    const allItemCounts = {};
+                    if (result.details.measurer.item_counts) {
+                        Object.entries(result.details.measurer.item_counts).forEach(([item, count]) => {
+                            allItemCounts[item] = (allItemCounts[item] || 0) + count;
+                        });
+                    }
+                    if (result.details.unreceived.item_counts) {
+                        Object.entries(result.details.unreceived.item_counts).forEach(([item, count]) => {
+                            allItemCounts[item] = (allItemCounts[item] || 0) + count;
+                        });
+                    }
+                    
+                    // 상위 10개 항목 표시
+                    const sortedItems = Object.entries(allItemCounts)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 10);
+                    
+                    if (sortedItems.length > 0) {
+                        message += `\n\n📊 분석항목 TOP 10:\n`;
+                        sortedItems.forEach(([item, count]) => {
+                            message += `${item}: ${count}개\n`;
+                        });
+                    }
+                    
                     messageDiv.innerHTML = `<div class="success">${message.replace(/\n/g, '<br>')}</div>`;
                     
-                    setTimeout(() => messageDiv.innerHTML = '', 5000);
+                    setTimeout(() => messageDiv.innerHTML = '', 10000);
                 } else {
                     messageDiv.innerHTML = `<div class="error">동기화 실패: ${result.error}</div>`;
                 }

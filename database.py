@@ -53,11 +53,11 @@ class AnalysisDatabase:
             )
         ''')
         
-        # 업체 프리셋 테이블 (자주 사용하는 업체 정보 저장)
+        # 업체 프리셋 테이블 (업체명상세 기준으로 저장)
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS client_presets (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                client_name TEXT UNIQUE NOT NULL,
+                client_name TEXT UNIQUE NOT NULL,  -- 실제로는 업체명상세 저장
                 default_sample_count INTEGER DEFAULT 5,
                 default_save_location TEXT DEFAULT 'measurer',
                 last_used_date DATETIME,

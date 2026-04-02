@@ -1,0 +1,22 @@
+﻿항목명,약어,관련기준,분석방법/장비,단위
+생물화학적산소요구량(BOD),BOD,-,ES 04305.1c / DO미터,mg/L
+총질소(T-N),T-N,-,ES 04363.4c / CFA,mg/L
+총인(T-P),T-P,-,ES 04362.2b / CFA,mg/L
+총유기탄소(TOC),TOC,-,ES 04311.1d / TOC-L,mg/L
+증발잔류물,증발잔류물,-,ES 04303.1c / 전자식지시저울,mg/L
+염소이온(Cl⁻),Cl-,-,ES 04350.1b / Ion Chromatography,mg/L
+황산이온(SO4²⁻),SO42-,-,ES 04366.1b / Ion Chromatography,mg/L
+암모니아성질소(NH3-N),NH3-N,-,ES 04355.1 / UV,mg/L
+총용존고형물(TDS),TDS,-,ES 04303.1c / 전자식지시저울,mg/L
+인산염인(PO4-P),PO4-P,-,ES 04350.1b / UV,mg/L
+질산성질소(NO3-N),NO3-N,-,ES 04350.1b / UV,mg/L
+알루미늄(Al),Al,-,ES 04150.1c.7.3 / ICP-OES,mg/L
+칼슘(Ca),Ca,-,ES 04400.3c / ICP-OES,mg/L
+마그네슘(Mg),Mg,-,ES 04150.1c.7.3 / ICP-OES,mg/L
+칼륨(K),K,-,ES 04150.1c.7.3 / ICP-OES,mg/L
+나트륨(Na),Na,-,ES 04150.1c.7.3 / ICP-OES,mg/L
+구리와 그 화합물(Cu),Cu,-,ES 04401.3b / ICP-OES,mg/L
+실리카(SiO2),Si,-,Standard Method 4500-SiO2 / UV,mg/L
+총 경도(mg/L as CaCO3),경도,-,ES 05301.1e,mg/L as CaCO3
+철과 그 화합물(Fe),Fe,-,ES 04412.3a / ICP-OES,mg/L
+망간과 그 화합물(Mn),Mn,-,ES 04404.3b / ICP-OES,mg/L

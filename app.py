@@ -17,88 +17,98 @@ excel_editor = ExcelEditor(nas_helper)
 
 # 분석항목 데이터
 ITEMS_DATA = {
-    "pH": ["-", "ES 04306.1c / pH미터", "-"],
-    "SS": ["-", "ES 04303.1b / 전자식지시저울", "mg/L"],
-    "T-N": ["-", "ES 04363.4c / CFA", "mg/L"],
-    "T-P": ["-", "ES 04362.2b / CFA", "mg/L"],
-    "TOC": ["-", "ES 04311.1c / TOC-L", "mg/L"],
-    "DOC": ["-", "ES 04311.1c / TOC-L", "mg/L"],
-    "BOD": ["-", "ES 04305.1c / DO미터", "mg/L"],
-    "CODMn": ["-", "ES 04315.1b / 수욕조", "mg/L"],
-    "총노말헥산": ["-", "ES 04302.1b / 전자식지시저울", "mg/L"],
-    "n-H(광)": ["-", "ES 04302.1b / 전자식지시저울", "mg/L"],
-    "n-H(동식물류)": ["-", "ES 04302.1b / 전자식지시저울", "mg/L"],
-    "ABS": ["-", "ES 04359.2b / CFA", "mg/L"],
-    "총대장균군": ["-", "ES 04363.4c / 인큐베이터", "총대장균군/100mL"],
-    "총대장균군(mL)": ["-", "ES 04701.3d / 인큐베이터", "총대장균군/mL"],
-    "생태독성": ["-", "ES 04704.1b / 인큐베이터", "TU"],
-    "UV254": ["-", "UV / 흡광광도계", "-"],
-    "Chl-a": ["-", "ES 04312.1a / UV", "mg/L"],
-    "NH3-N": ["-", "ES 04355.1 / UV", "mg/L"],
-    "NO2-N": ["-", "ES 04350.1b / UV", "mg/L"],
-    "NO3-N": ["-", "ES 04350.1b / UV", "mg/L"],
-    "PO4-P": ["-", "ES 04350.1b / UV", "mg/L"],
-    "탁도": ["-", "ES 04313.1c / 탁도계", "NTU"],
+    # ══ 일반수질오염물질 ══════════════════════════════════════════
+    "니켈과 그 화합물(Ni)": ["-", "ES 04403.3b / ICP-OES", "mg/L"],
+    "총대장균군": ["-", "ES 04701.3g / 인큐베이터", "총대장균군수/mL"],
+    "망간과 그 화합물(Mn)": ["-", "ES 04404.3b / ICP-OES", "mg/L"],
+    "바륨화합물(Ba)": ["-", "ES 04405.2b / ICP-OES", "mg/L"],
+    "부유물질(SS)": ["-", "ES 04303.1c / 전자식지시저울", "mg/L"],
+    "산과 알칼리류(pH)": ["-", "ES 04306.1d / pH미터", "-"],
+    "색소(색도)": ["-", "ES 04304.1d / UV", "도"],
+    "세제류(ABS)": ["-", "ES 04359.2c / CFA", "mg/L"],
+    "아연과 그 화합물(Zn)": ["-", "ES 04409.3b / ICP-OES", "mg/L"],
+    "염소화합물": ["-", "ES 04356.1c / Ion Chromatography", "mg/L"],
+    "생물화학적산소요구량(BOD)": ["-", "ES 04305.1c / DO미터", "mg/L"],
+    "화학적산소요구량(COD)": ["-", "ES 04315.1b / 수욕조", "mg/L"],
+    "총유기탄소(TOC)": ["-", "ES 04311.1d / TOC-L", "mg/L"],
+    "노말헥산추출물질(광유류)": ["-", "ES 04302.1b / 전자식지시저울", "mg/L"],
+    "노말헥산추출물질(동식물유지류)": ["-", "ES 04302.1b / 전자식지시저울", "mg/L"],
+    "총인(T-P)": ["-", "ES 04362.2b / CFA", "mg/L"],
+    "주석과 그 화합물(Sn)": ["-", "ES 04414.3a / ICP-OES", "mg/L"],
+    "총질소(T-N)": ["-", "ES 04363.4c / CFA", "mg/L"],
+    "철과 그 화합물(Fe)": ["-", "ES 04412.3a / ICP-OES", "mg/L"],
+    "크롬(Cr)": ["-", "ES 04414.3a / ICP-OES", "mg/L"],
+    "불소화합물(F)": ["-", "ES 04350.1b / Ion Chromatography", "mg/L"],
     "페놀류": ["-", "ES 04365.2b / CFA", "mg/L"],
-    "DO": ["-", "ES 04308.2c / DO미터", "mg/L"],
-    "Ni": ["-", "ES 04403.3a / ICP/OES", "mg/L"],
-    "Mn": ["-", "ES 04404.3a / ICP/OES", "mg/L"],
-    "Fe": ["-", "ES 04412.3a / ICP/OES", "mg/L"],
-    "Cr": ["-", "ES 04414.3a / ICP/OES", "mg/L"],
-    "Zn": ["-", "ES 04404.3a / ICP/OES", "mg/L"],
-    "Sn": ["-", "ES 04414.3a / ICP/OES", "mg/L"],
-    "Ba": ["-", "ES 04405.2a / ICP/OES", "mg/L"],
-    "F": ["-", "ES 04350.1b / Ion Chromatography", "mg/L"],
-    "염소화합물": ["-", "ES 04366.1b / Ion Chromatography", "mg/L"],
-    "황산이온": ["-", "ES 04366.1b / Ion Chromatography", "mg/L"],
+    "황과 그 화합물": ["-", "ES 04366.1b / Ion Chromatography", "mg/L"],
+    "생태독성물질(TU)": ["-", "ES 04704.1b / 인큐베이터", "TU"],
     "퍼클로레이트": ["-", "ES 04364.1c / LC-MS/MS", "mg/L"],
-    "PFOA": ["-", "ES 04506.1 / LC-MS/MS", "μg/L"],
-    "PFOS": ["-", "ES 04506.1 / LC-MS/MS", "μg/L"],
-    "PFHxS": ["-", "ES 04506.1 / LC-MS/MS", "μg/L"],
-    "색도": ["-", "ES 04304.1c / UV", "도"],
-    "Ca": ["-", "ES 04400.3c / ICP", "mg/L"],
-    "온도": ["-", "ES 04307.1b / 수질다항목측정기", "℃"],
-    "m,p-자일렌": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
-    "o-자일렌": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
     "톨루엔": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
-    "Ca(EPA)": ["-", "EPA Method 200.7 / ICP/OES", "mg/L"],
-    "총알칼리도": ["-", "KS I ISO9963-1 / -", "mg/L"],
-    "전기전도도": ["-", "ES 04310.1d / 전기전도도 측정기", "uS/cm"],
-    "SiO2": ["-", "Standard Method 4500-SiO2 / UV", "mg/L"],
-    "Cl-": ["-", "ES 04350.1b / Ion Chromatography", "mg/L"],
-    "헥사클로로벤젠": ["-", "ES 04606.1 / GC-MS", "mg/L"],
-    "Cu": ["-", "ES 04401.3a / ICP/OES", "mg/L"],
-    "Pb": ["-", "ES 04402.3a / ICP/OES", "mg/L"],
-    "Cd": ["-", "ES 04413.3a / ICP/OES", "mg/L"],
-    "Se": ["-", "ES 04404.3a / ICP/OES", "mg/L"],
-    "Sb": ["-", "ES 04405.2a / ICP/OES", "mg/L"],
-    "As": ["-", "ES 04406.3a / ICP/OES", "mg/L"],
-    "Hg": ["-", "ES 04408.1b / 수은분석기", "mg/L"],
-    "CN": ["-", "ES 04353.3b / CFA", "mg/L"],
-    "유기인": ["-", "ES 04503.1c / GC-NPD", "mg/L"],
-    "6가크롬": ["-", "ES 04415.2c / UV", "mg/L"],
-    "트리클로로에틸렌": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "테트라클로로에틸렌": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "디클로로메탄": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "벤젠": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "사염화탄소": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "1,1-디클로로에틸렌": ["-", "ES 04413.3a / GC/MS", "mg/L"],
-    "1,2-디클로로에탄": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "클로로포름": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "염화비닐": ["-", "ES 04400.3c / GC/MS", "mg/L"],
-    "아크릴로니트릴": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "브로모폼": ["-", "ES 04602.1b / GC/MS", "mg/L"],
-    "스티렌": ["-", "ES 04610.1 / GC/MS", "mg/L"],
-    "나프탈렌": ["-", "ES 04603.2b / GC/MS", "mg/L"],
-    "PCB": ["-", "ES 04504.1b / GC-ECD", "mg/L"],
-    "DEHA": ["-", "ES 04505.1 / GC-MS", "mg/L"],
+    "자일렌": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "과불화옥탄산(PFOA)": ["-", "ES 04506.1 / LC-MS/MS", "μg/L"],
+    "과불화옥탄술폰산(PFOS)": ["-", "ES 04506.1 / LC-MS/MS", "μg/L"],
+    "과불화헥산술폰산(PFHxS)": ["-", "ES 04506.1 / LC-MS/MS", "μg/L"],
+    # ══ 특정수질유해물질 32종 ═════════════════════════════════════
+    "구리와 그 화합물(Cu)": ["-", "ES 04401.3b / ICP-OES", "mg/L"],
+    "납과 그 화합물(Pb)": ["-", "ES 04402.3b / ICP-OES", "mg/L"],
+    "비소와 그 화합물(As)": ["-", "ES 04406.1d / AA", "mg/L"],
+    "수은과 그 화합물(Hg)": ["-", "ES 04408.1b/ 수은분석기", "mg/L"],
+    "시안화합물(CN)": ["-", "ES 04353.3d / CFA", "mg/L"],
+    "유기인 화합물": ["-", "ES 04503.1c / GC-NPD", "mg/L"],
+    "6가크롬 화합물": ["-", "ES 04415.3c / ICP-OES", "mg/L"],
+    "카드뮴과 그 화합물(Cd)": ["-", "ES 04413.3b / ICP-OES", "mg/L"],
+    "테트라클로로에틸렌": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "트리클로로에틸렌": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "폴리클로리네이티드바이페닐(PCB)": ["-", "ES 04504.1b / GC-ECD", "mg/L"],
+    "셀레늄과 그 화합물(Se)": ["-", "ES 04407.1c / AA", "mg/L"],
+    "벤젠": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "사염화탄소": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "디클로로메탄": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "1,1-디클로로에틸렌": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "1,2-디클로로에탄": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "클로로포름": ["-", "ES 04603.2b / HS-GC/MS", "mg/L"],
+    "1,4-다이옥산": ["-", "ES 04601.4b / GC-MS", "mg/L"],
+    "디에틸헥실프탈레이트(DEHP)": ["-", "ES 04501.1b / GC-MS", "mg/L"],
+    "염화비닐": ["-", "ES 04602.1b / HS-GC/MS", "mg/L"],
+    "아크릴로니트릴": ["-", "ES 04602.1b / HS-GC/MS", "mg/L"],
+    "브로모포름": ["-", "ES 04602.1b / HS-GC/MS", "mg/L"],
+    "아크릴아미드": ["-", "ES 04609.1a / GC-MS", "mg/L"],
+    "나프탈렌": ["-", "ES 04607.1 / HS-GC/MS", "mg/L"],
+    "폼알데하이드": ["-", "ES 04605.3 / HS-GC/MS", "mg/L"],
+    "에피클로로하이드린": ["-", "ES 04608.1 / GC-MS", "mg/L"],
     "페놀": ["-", "ES 04611.1 / GC-MS", "mg/L"],
     "펜타클로로페놀": ["-", "ES 04612.1 / GC-MS", "mg/L"],
-    "DEHP": ["-", "ES 04501.1b / GC-MS", "mg/L"],
-    "1,4-다이옥산": ["-", "ES 04601.4b / GC-MS", "mg/L"],
-    "아크릴아미드": ["-", "ES 04609.2 / LC-MS/MS", "mg/L"],
-    "폼알데하이드": ["-", "ES 04605.3 / HS-GC/MS", "mg/L"],
-    "에피클로로하이드린": ["-", "ES 04608.1 / GC-MS", "mg/L"]
+    "스티렌": ["-", "ES 04610.1 / HS-GC/MS", "mg/L"],
+    "비스(2-에틸헥실)아디페이트(DEHA)": ["-", "ES 04505.1 / GC-MS", "mg/L"],
+    "안티몬(Sb)": ["-", "ES 04410.1b / ICP-OES", "mg/L"],
+    # ══ 기타 항목 (법령 외) ══════════════════════════════════════
+    "용존유기탄소(DOC)": ["-", "ES 04311.1c / TOC-L", "mg/L"],
+    "총노말헥산": ["-", "ES 04302.1b / 전자식지시저울", "mg/L"],
+    "UV254": ["-", "UV / 흡광광도계", "-"],
+    "클로로필-a(Chl-a)": ["-", "ES 04312.1a / UV", "mg/L"],
+    "암모니아성질소(NH3-N)": ["-", "ES 04355.1 / UV", "mg/L"],
+    "아질산성질소(NO2-N)": ["-", "ES 04350.1b / UV", "mg/L"],
+    "질산성질소(NO3-N)": ["-", "ES 04350.1b / UV", "mg/L"],
+    "인산염인(PO4-P)": ["-", "ES 04350.1b / UV", "mg/L"],
+    "탁도": ["-", "ES 04313.1c / 탁도계", "NTU"],
+    "용존산소(DO)": ["-", "ES 04308.2c / DO미터", "mg/L"],
+    "황산이온(SO4²⁻)": ["-", "ES 04366.1b / Ion Chromatography", "mg/L"],
+    "칼슘(Ca)": ["-", "ES 04400.3c / ICP", "mg/L"],
+    "수온": ["-", "ES 04307.1b / 수질다항목측정기", "℃"],
+    "칼슘EPA(Ca)": ["-", "EPA Method 200.7 / ICP-OES", "mg/L"],
+    "총알칼리도": ["-", "KS I ISO9963-1 / -", "mg/L"],
+    "전기전도도": ["-", "ES 04310.1d / 전기전도도 측정기", "uS/cm"],
+    "실리카(SiO2)": ["-", "Standard Method 4500-SiO2 / UV", "mg/L"],
+    "염소이온(Cl⁻)": ["-", "ES 04350.1b / Ion Chromatography", "mg/L"],
+    "헥사클로로벤젠": ["-", "ES 04606.1 / GC-MS", "mg/L"],
+    # ══ 추가 항목 ═══════════════════════════════════════════════
+    "증발잔류물": ["-", "ES 04303.1c / 전자식지시저울", "mg/L"],
+    "총 경도(mg/L as CaCO3)": ["-", "ES 05301.1e", "mg/L as CaCO3"],
+    "총용존고형물(TDS)": ["-", "ES 04303.1c / 전자식지시저울", "mg/L"],
+    "알루미늄(Al)": ["-", "ES 04150.1c.7.3 / ICP-OES", "mg/L"],
+    "마그네슘(Mg)": ["-", "ES 04150.1c.7.3 / ICP-OES", "mg/L"],
+    "칼륨(K)": ["-", "ES 04150.1c.7.3 / ICP-OES", "mg/L"],
+    "나트륨(Na)": ["-", "ES 04150.1c.7.3 / ICP-OES", "mg/L"],
 }
 
 @app.route('/')
@@ -114,7 +124,7 @@ def index():
     location_options = nas_helper.get_location_options()
     
     # 기본항목 정의
-    basic_items = ['pH', 'SS', 'BOD', 'T-N', 'T-P', 'TOC']
+    basic_items = ['산과 알칼리류(pH)', '부유물질(SS)', '생물화학적산소요구량(BOD)', '총질소(T-N)', '총인(T-P)', '총유기탄소(TOC)']
     
     # 올해 통계 (이번 달 대신)
     yearly_stats = db.get_yearly_stats()
@@ -343,12 +353,25 @@ def item_selection():
         sample_names = sample_names_str.split('|||')  # 구분자로 파싱
     
     # 기본항목 정의
-    basic_items = ['pH', 'SS', 'BOD', 'T-N', 'T-P', 'TOC']
+    basic_items = ['산과 알칼리류(pH)', '부유물질(SS)', '생물화학적산소요구량(BOD)', '총질소(T-N)', '총인(T-P)', '총유기탄소(TOC)']
+    
+    # 일반/특정 항목 그룹 정의
+    all_items = list(ITEMS_DATA.keys())
+    # 특정수질유해물질 32종 시작점
+    specific_start = all_items.index('구리와 그 화합물(Cu)')
+    # 기타 항목 시작점
+    etc_start_key = '용존유기탄소(DOC)'
+    etc_start = all_items.index(etc_start_key) if etc_start_key in all_items else len(all_items)
+    
+    general_items = all_items[:specific_start]
+    specific_items = all_items[specific_start:etc_start]
     
     return render_template(
         'item_selection.html',
-        items=list(ITEMS_DATA.keys()),
+        items=all_items,
         basic_items=basic_items,
+        general_items=general_items,
+        specific_items=specific_items,
         request_date=request_date,
         client_name=client_name,
         client_name_detail=client_name_detail,
@@ -357,6 +380,111 @@ def item_selection():
         save_location=save_location,
         save_to_nas=save_to_nas
     )
+
+@app.route('/generate-simple', methods=['POST'])
+def generate_simple_excel():
+    """간단한 엑셀 생성 (항목 없이 기본 정보만)"""
+    try:
+        data = request.get_json()
+        
+        request_date = data.get('request_date', '').strip()
+        client_name = data.get('client_name', '').strip()
+        client_name_detail = data.get('client_name_detail', '').strip()
+        client_id = data.get('client_id', '').strip()
+        sample_names = data.get('sample_names', [])
+        save_location = data.get('save_location', 'measurer')
+        
+        # 유효성 검사
+        if not client_name:
+            return jsonify({'error': '업체명을 입력해주세요.'}), 400
+        if not client_name_detail:
+            return jsonify({'error': '업체명상세를 입력해주세요.'}), 400
+        if not client_id:
+            return jsonify({'error': '의뢰번호를 입력해주세요.'}), 400
+        if not sample_names or len(sample_names) == 0:
+            return jsonify({'error': '최소 1개 이상의 시료명을 입력해주세요.'}), 400
+        
+        # 날짜 처리 (YYMMDD 형식)
+        if request_date:
+            try:
+                date_obj = datetime.strptime(request_date, '%Y-%m-%d')
+                date_str = date_obj.strftime('%y%m%d')
+            except:
+                date_str = datetime.now().strftime('%y%m%d')
+        else:
+            date_str = datetime.now().strftime('%y%m%d')
+        
+        # 파일명/폴더명 생성 (업체명상세 사용)
+        if save_location == 'measurer':
+            base_filename = f'({client_id}) {client_name_detail}'
+        else:
+            base_filename = f'({date_str}, {client_id}) {client_name_detail}'
+        
+        filename = f'{base_filename}.xlsx'
+        
+        # NAS 경로 설정
+        if nas_helper.check_nas_connection():
+            nas_folder_path = nas_helper.get_save_path_with_date(save_location, client_name_detail, client_id, date_str)
+            
+            try:
+                if not os.path.exists(nas_folder_path):
+                    os.makedirs(nas_folder_path)
+                    
+                    # 하위 폴더 생성 (data, 시료사진, COC)
+                    subfolders = ['data', '시료사진', 'COC']
+                    for subfolder in subfolders:
+                        subfolder_path = os.path.join(nas_folder_path, subfolder)
+                        os.makedirs(subfolder_path, exist_ok=True)
+                
+                # 파일명 중복 확인
+                filepath = os.path.join(nas_folder_path, filename)
+                counter = 1
+                while os.path.exists(filepath):
+                    filename = f'{base_filename} ({counter}).xlsx'
+                    filepath = os.path.join(nas_folder_path, filename)
+                    counter += 1
+                
+            except Exception as e:
+                print(f"NAS 저장 실패: {e}")
+                return jsonify({'error': f'NAS 저장 실패: {str(e)}'}), 500
+        else:
+            return jsonify({'error': 'NAS 연결 실패'}), 500
+        
+        # 빈 엑셀 생성 (항목 없이)
+        generator = ExcelGenerator()
+        generator.create_empty_excel(client_name_detail, client_id, sample_names, filepath)
+        
+        # 복사된 항목이 있으면 자동 추가
+        copied_items = data.get('copied_items', [])
+        if copied_items:
+            # 모든 시료에 동일 항목 적용
+            sample_items = {name: copied_items for name in sample_names}
+            result = excel_editor.add_analysis_items(filepath, copied_items, ITEMS_DATA, sample_items=sample_items)
+            if result.get('success'):
+                # 정산표에 항목 포함하여 업데이트
+                db.save_request_data(client_id, client_name, copied_items, len(sample_names), save_location)
+                csv_manager.update_settlement_csv(client_id, client_name, copied_items, len(sample_names), save_location)
+                csv_manager.update_items_summary_csv(client_id, client_name, copied_items, len(sample_names), save_location)
+            else:
+                # 항목 추가 실패해도 빈 엑셀은 생성됨
+                db.save_request_data(client_id, client_name, [], len(sample_names), save_location)
+                csv_manager.update_settlement_csv(client_id, client_name, [], len(sample_names), save_location)
+        else:
+            # 데이터베이스에 저장 (항목 없이)
+            db.save_request_data(client_id, client_name, [], len(sample_names), save_location)
+            # 정산표 업데이트 (항목 없이)
+            csv_manager.update_settlement_csv(client_id, client_name, [], len(sample_names), save_location)
+        
+        return jsonify({
+            'success': True,
+            'message': '폴더와 엑셀 파일이 생성되었습니다.',
+            'filepath': filepath,
+            'folder': os.path.basename(nas_folder_path),
+            'filename': filename
+        })
+        
+    except Exception as e:
+        return jsonify({'error': f'생성 중 오류가 발생했습니다: {str(e)}'}), 500
 
 @app.route('/generate-matrix', methods=['POST'])
 def generate_matrix():
@@ -755,8 +883,48 @@ def rename_excel():
 
 @app.route('/api/analysis-items')
 def get_analysis_items():
-    """분석항목 목록 반환"""
-    return jsonify(list(ITEMS_DATA.keys()))
+    """분석항목 목록 반환 (그룹 정보 포함)"""
+    all_items = list(ITEMS_DATA.keys())
+    specific_start = all_items.index('구리와 그 화합물(Cu)')
+    etc_start_key = '용존유기탄소(DOC)'
+    etc_start = all_items.index(etc_start_key) if etc_start_key in all_items else len(all_items)
+    
+    return jsonify({
+        'items': all_items,
+        'general': all_items[:specific_start],
+        'specific': all_items[specific_start:etc_start]
+    })
+
+@app.route('/api/excel-items-quick', methods=['POST'])
+def get_excel_items_quick():
+    """항목관리 모달용 - 현재 항목명과 시료명만 빠르게 반환"""
+    try:
+        data = request.get_json()
+        filepath = data.get('filepath')
+        if not filepath or not os.path.exists(filepath):
+            return jsonify({'items': [], 'sample_names': []})
+        result = excel_editor.get_excel_items_quick(filepath)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'items': [], 'sample_names': [], 'error': str(e)})
+
+@app.route('/api/expense-items', methods=['POST'])
+def get_expense_items():
+    """해당 의뢰번호의 기존 비목(출장비 등) 조회"""
+    try:
+        data = request.get_json()
+        filepath = data.get('filepath')
+        if not filepath or not os.path.exists(filepath):
+            return jsonify({'expenses': []})
+        
+        metadata = excel_editor.get_excel_metadata(filepath)
+        if not metadata or not metadata['request_number']:
+            return jsonify({'expenses': []})
+        
+        expenses = csv_manager.get_expense_items(metadata['request_number'])
+        return jsonify({'expenses': expenses})
+    except Exception as e:
+        return jsonify({'expenses': [], 'error': str(e)})
 
 @app.route('/api/sync-csv', methods=['POST'])
 def sync_csv():
@@ -801,8 +969,38 @@ def update_excel_items():
         filepath = data.get('filepath')
         items = data.get('items', [])
         
+        # 파일 경로 검증
+        if not filepath:
+            return jsonify({'success': False, 'error': '파일 경로가 제공되지 않았습니다.'}), 400
+        
+        if not os.path.exists(filepath):
+            return jsonify({'success': False, 'error': f'파일을 찾을 수 없습니다: {filepath}'}), 404
+        
+        if not filepath.endswith('.xlsx'):
+            return jsonify({'success': False, 'error': '엑셀 파일(.xlsx)만 지원됩니다.'}), 400
+        
+        # 파일이 열려있는지 확인 (Windows)
+        try:
+            # 파일을 쓰기 모드로 열어보기 (이미 열려있으면 실패)
+            with open(filepath, 'r+b') as f:
+                pass
+        except PermissionError:
+            return jsonify({'success': False, 'error': '파일이 다른 프로그램에서 열려있습니다. 파일을 닫고 다시 시도해주세요.'}), 400
+        except Exception as e:
+            return jsonify({'success': False, 'error': f'파일 접근 오류: {str(e)}'}), 500
+        
         # 엑셀 항목 업데이트
-        result = excel_editor.add_analysis_items(filepath, items, ITEMS_DATA)
+        sample_items = data.get('sample_items', None)  # 시료별 항목 {시료명: [항목명, ...]}
+        custom_items = data.get('custom_items', {})  # 커스텀 항목 {항목명: 단위}
+        expense_items = data.get('expense_items', [])  # 비목 [{name, amount}, ...]
+        
+        # 커스텀 항목을 ITEMS_DATA에 임시 추가
+        items_data = dict(ITEMS_DATA)
+        for cname, cunit in custom_items.items():
+            if cname not in items_data:
+                items_data[cname] = ['-', '-', cunit if cunit != '-' else '-']
+        
+        result = excel_editor.add_analysis_items(filepath, items, items_data, sample_items=sample_items)
         
         if result.get('success') and result.get('needs_csv_update'):
             # 엑셀에서 메타데이터 추출
@@ -818,13 +1016,14 @@ def update_excel_items():
                 else:
                     save_location = 'measurer'
                 
-                # 정산표 업데이트
+                # 정산표 업데이트 (비목 포함)
                 csv_manager.update_settlement_csv(
                     metadata['request_number'],
                     metadata['client_name'],
                     metadata['items'],
                     metadata['sample_count'],
-                    save_location
+                    save_location,
+                    expense_items=expense_items
                 )
                 
                 # 항목정리 CSV 업데이트
@@ -840,6 +1039,8 @@ def update_excel_items():
         return jsonify(result)
         
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return jsonify({'success': False, 'error': str(e)}), 500
 
 if __name__ == '__main__':

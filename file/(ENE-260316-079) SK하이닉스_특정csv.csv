@@ -1,0 +1,34 @@
+﻿시험결과,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+(ENE-260316-079) SK하이닉스,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Sample,구리와 그 화합물 (mg/L),구리 재분석 (mg/L),구리 재분석2 (mg/L),납과 그 화합물 (mg/L),비소와 그 화합물 (mg/L),수은과 그 화합물 (mg/L),시안화합물 (mg/L),유기인 화합물 (mg/L),6가크롬 화합물 (mg/L),카드뮴과 그 화합물 (mg/L),테트라클로로에틸렌 (mg/L),트리클로로에틸렌 (mg/L),"폴리클로리네이티드
+바이페닐 (mg/L)",셀레늄과 그 화합물 (mg/L),벤젠 (mg/L),사염화탄소 (mg/L),디클로로메탄 (mg/L),"1,1-디클로로에틸렌 (mg/L)","1,2-디클로로에탄 (mg/L)",클로로포름 (mg/L),"1,4-다이옥산 (mg/L)",디에틸헥실프탈레이트(DEHP) (mg/L),염화비닐 (mg/L),아크릴로니트릴 (mg/L),브로모포름 (mg/L),아크릴아미드 (mg/L),나프탈렌 (mg/L),폼알데하이드 (mg/L),에피클로로하이드린 (mg/L),페놀 (mg/L),펜타클로로페놀 (mg/L),스티렌 (mg/L),"비스(2-에틸헥실)아디페이트
+ (mg/L)",안티몬 (mg/L)
+정량한계,0.006,0.006,0.006,0.04,0.005,0.0005,0.01,0.0005,0.007,0.004,0.005,0.005,0.0005,0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.01,0.0025,0.005,0.005,0.005,0.005,0.003,0.01,0.003,0.005,0.001,0.006,0.0025,0.02
+W10 WWT-HF-F2,0.064,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,0.294,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.
+W10 WWT-ACID-F1,0.046,,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,,N.D.,N.D.,N.D.,,N.D.,N.D.,,,,N.D.,,N.D.
+W10 WWT-Solvent-F7,0.013,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,,,,N.D.,N.D.,,N.D.
+W10 WWT-NH4OH-F4,0.015,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.061,,,N.D.,N.D.,,N.D.
+W10 WWT-TMAH-F6,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+W10 WWT-Cu-F3,15.816,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.116,,,N.D.,N.D.,,N.D.
+W11 WWT-HF-F2,0.037,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.284,,,N.D.,N.D.,,N.D.
+W11 WWT-ACID-F1,0.027,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,,,N.D.,0.069,,,N.D.,N.D.,,N.D.
+W11 WWT-Solvent-F7,0.014,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.168,,,N.D.,N.D.,,N.D.
+W11 WWT-NH4OH-F4,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+W11 WWT-TMAH-F6,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+W11 WWT-오수-F5,0.076,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.052,,,N.D.,N.D.,,N.D.
+W12A WWT-HF-F2,0.026,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.34,,,N.D.,N.D.,,N.D.
+W12A WWT-NH4OH-F4,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.155,,,N.D.,N.D.,,N.D.
+W12A WWT-오수-F5,0.033,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.011,,,N.D.,N.D.,,N.D.
+W12B WWT-HF-F2,0.018,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.185,,,N.D.,N.D.,,N.D.
+W12B WWT-ACID-F1,0.031,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,,,N.D.,0.017,,,N.D.,N.D.,,N.D.
+W12B WWT-Solvent-F7,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+W12B WWT-NH4OH-F4,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,0.152,,,N.D.,N.D.,,N.D.
+W12B WWT-TMAH-F6,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+방류구,0.014,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+고실교,0.012,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+고백교,0.009,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+홍천교,0.016,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
+복하천,N.D.,,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,N.D.,N.D.,,N.D.,N.D.,,,N.D.,N.D.,,N.D.
