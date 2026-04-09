@@ -961,6 +961,52 @@ def sync_all_csv():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
+@app.route('/api/add-unreceived', methods=['POST'])
+def add_unreceived():
+    """미접수 의뢰번호를 정산표에 추가"""
+    try:
+        data = request.get_json()
+        request_number = data.get('request_number', '').strip()
+        
+        if not request_number:
+            return jsonify({'success': False, 'error': '의뢰번호를 입력해주세요'}), 400
+        
+        success = csv_manager.add_unreceived_request(request_number)
+        
+        if success:
+            return jsonify({'success': True, 'message': f'{request_number} 미접수로 추가되었습니다'})
+        else:
+            return jsonify({'success': False, 'error': '추가 중 오류가 발생했습니다'}), 500
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/add-missing-numbers', methods=['POST'])
+def add_missing_numbers():
+    """빠진 의뢰번호들을 모두 미접수로 추가"""
+    try:
+        missing_info = csv_manager.check_missing_numbers()
+        missing_numbers = missing_info.get('missing', [])
+        
+        if not missing_numbers:
+            return jsonify({'success': True, 'message': '빠진 번호가 없습니다', 'added_count': 0})
+        
+        added_count = 0
+        for num in missing_numbers:
+            if csv_manager.add_unreceived_request(num):
+                added_count += 1
+        
+        return jsonify({
+            'success': True,
+            'message': f'{added_count}개의 미접수 번호가 추가되었습니다',
+            'added_count': added_count,
+            'added_numbers': missing_numbers[:added_count]
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @app.route('/api/excel-items', methods=['POST'])
 def update_excel_items():
     """엑셀 파일의 분석항목 변경 + 정산표 자동 업데이트"""

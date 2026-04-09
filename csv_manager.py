@@ -180,6 +180,17 @@ class CSVManager:
             '수온': 5000,
             '용존산소': 5000,
             'DO': 5000,
+            # 무료 항목
+            'MLSS': 0,
+            'MLVSS': 0,
+            # 추가 항목
+            '주석': 25000,
+            'Sn': 25000,
+            '용해성철': 25000,
+            '보론': 25000,
+            'B': 25000,
+            'NaCIO3': 0,  # 염소산나트륨 - 단가 확인 필요
+            'NaCIO4': 0,  # 과염소산나트륨 - 단가 확인 필요
         }
 
         # 항목명 한글 매핑 (ITEMS_DATA 키 -> 정산표용 한글명)
@@ -352,200 +363,267 @@ class CSVManager:
     SETTLEMENT_FIELDS = ['날짜', '의뢰번호', '업체명', '비고', '시료수', '항목명', '수량', '단가', '공급가액']
 
     def update_settlement_csv(self, request_number: str, client_name: str,
-                             selected_items: List[str], sample_count: int,
-                             save_location: str = '', remark: str = '',
-                             item_sample_counts: dict = None,
-                             expense_items: list = None) -> bool:
-        """
-        정산표 CSV 업데이트 - 항목별 1줄씩 기록
-        기존에 수동 수정된 단가/공급가액/비고는 보존
-        """
-        try:
-            # 백업
-            if os.path.exists(self.settlement_csv):
-                shutil.copy2(self.settlement_csv, f'{self.settlement_csv}.backup')
+                                 selected_items: List[str], sample_count: int,
+                                 save_location: str = '', remark: str = '',
+                                 item_sample_counts: dict = None,
+                                 expense_items: list = None,
+                                 folder_date: str = None) -> bool:
+            """
+            정산표 CSV 업데이트 - 항목별 1줄씩 기록
+            기존에 수동 수정된 단가/공급가액/비고는 보존
+            """
+            try:
+                # 백업
+                if os.path.exists(self.settlement_csv):
+                    shutil.copy2(self.settlement_csv, f'{self.settlement_csv}.backup')
 
-            existing = self._read_csv_safe(self.settlement_csv)
+                existing = self._read_csv_safe(self.settlement_csv)
 
-            # 같은 의뢰번호의 기존 행 분리
-            old_rows_for_req = [r for r in existing if
-                                r.get('의뢰번호') == request_number or
-                                (not r.get('의뢰번호', '').strip() and self._belongs_to_request(existing, r, request_number))]
-            other_rows = [r for r in existing if r not in old_rows_for_req]
+                # 같은 의뢰번호의 기존 행 분리
+                old_rows_for_req = [r for r in existing if
+                                    r.get('의뢰번호') == request_number or
+                                    (not r.get('의뢰번호', '').strip() and self._belongs_to_request(existing, r, request_number))]
+                other_rows = [r for r in existing if r not in old_rows_for_req]
 
-            # 기존 행에서 항목명 → {단가, 공급가액, 비고} 매핑 (수동 수정값 보존용)
-            old_item_data = {}
-            old_header_data = {}  # 첫 행의 비고 등
-            for row in old_rows_for_req:
-                item = row.get('항목명', '').strip()
-                if item:
-                    old_item_data[item] = {
-                        '단가': row.get('단가', ''),
-                        '공급가액': row.get('공급가액', ''),
-                        '수량': row.get('수량', ''),
-                    }
-                # 첫 행 (의뢰번호가 있는 행)의 비고 보존
-                if row.get('의뢰번호', '').strip() == request_number:
-                    old_header_data = {
-                        '비고': row.get('비고', ''),
-                        '날짜': row.get('날짜', ''),
-                    }
+                # 기존 행에서 항목명 → {단가, 공급가액, 비고} 매핑 (수동 수정값 보존용)
+                old_item_data = {}
+                old_header_data = {}  # 첫 행의 비고 등
+                for row in old_rows_for_req:
+                    item = row.get('항목명', '').strip()
+                    if item:
+                        old_item_data[item] = {
+                            '단가': row.get('단가', ''),
+                            '공급가액': row.get('공급가액', ''),
+                            '수량': row.get('수량', ''),
+                        }
+                    # 첫 행 (의뢰번호가 있는 행)의 비고 보존
+                    if row.get('의뢰번호', '').strip() == request_number:
+                        old_header_data = {
+                            '비고': row.get('비고', ''),
+                            '날짜': row.get('날짜', ''),
+                        }
 
-            today = datetime.now().strftime('%Y-%m-%d')
+                # 의뢰번호에서 날짜 추출 (ENE-YYMMDD-XXX 또는 ES-DR-YYYY-XXX 형식)
+                request_date = None
+                
+                # folder_date가 제공되면 우선 사용 (미접수 폴더명에서 추출한 날짜)
+                if folder_date:
+                    request_date = folder_date
+                elif request_number.startswith('ENE-'):
+                    # ENE-260330-097 형식
+                    match = re.match(r'ENE-(\d{2})(\d{2})(\d{2})-\d{3}', request_number)
+                    if match:
+                        year = int('20' + match.group(1))
+                        month = int(match.group(2))
+                        day = int(match.group(3))
+                        request_date = f"{year}-{month:02d}-{day:02d}"
+                elif request_number.startswith('ES-DR-'):
+                    # ES-DR-2026-081 형식
+                    match = re.match(r'ES-DR-(\d{4})-\d{3}', request_number)
+                    if match:
+                        year = int(match.group(1))
+                        # ES-DR은 날짜 정보가 없으므로 현재 날짜 사용
+                        request_date = datetime.now().strftime('%Y-%m-%d')
 
-            # 항목 그룹핑 (중복 방지)
-            NO_GROUP = {'노말헥산추출물질(광유류)', '노말헥산추출물질(동식물유지류)',
-                        'n-H(광유류)', 'n-H(동식물류)'}
-            counted = set()
+                # 날짜가 추출되지 않으면 현재 날짜 사용
+                if not request_date:
+                    request_date = datetime.now().strftime('%Y-%m-%d')
 
-            new_rows = []
-            first_row = True
-            for item in selected_items:
-                # 그룹 중복 체크
-                if item in NO_GROUP:
-                    group_key = item
-                else:
-                    group_key = item.split('(')[0].strip()
-                if group_key in counted:
-                    continue
-                counted.add(group_key)
+                # 항목 그룹핑 (중복 방지)
+                NO_GROUP = {'노말헥산추출물질(광유류)', '노말헥산추출물질(동식물유지류)',
+                            'n-H(광유류)', 'n-H(동식물류)'}
+                counted = set()
 
-                korean = self.get_korean_name(item)
-                qty = sample_count
-                if item_sample_counts and item in item_sample_counts:
-                    qty = item_sample_counts[item]
-
-                # 기존 수동 수정값이 있으면 보존
-                if korean in old_item_data:
-                    old = old_item_data[korean]
-                    # 기존 단가가 자동 계산값과 다르면 수동 수정된 것 → 보존
-                    auto_price = self.get_price(item, client_name)
-                    try:
-                        existing_price = int(old['단가']) if old['단가'] else 0
-                    except (ValueError, TypeError):
-                        existing_price = 0
-
-                    if existing_price and existing_price != auto_price:
-                        unit_price = existing_price
+                new_rows = []
+                first_row = True
+                for item in selected_items:
+                    # 그룹 중복 체크
+                    if item in NO_GROUP:
+                        group_key = item
                     else:
-                        unit_price = auto_price
-
-                    # 기존 수량 보존 (수동 변경 가능)
-                    try:
-                        existing_qty = int(old['수량']) if old['수량'] else qty
-                    except (ValueError, TypeError):
-                        existing_qty = qty
-                    if existing_qty != qty and existing_qty > 0:
-                        qty = existing_qty
-
-                    # 기존 공급가액이 단가*수량과 다르면 수동 수정 → 보존
-                    try:
-                        existing_supply = int(old['공급가액']) if old['공급가액'] else 0
-                    except (ValueError, TypeError):
-                        existing_supply = 0
-
-                    auto_supply = unit_price * qty
-                    if existing_supply and existing_supply != auto_supply:
-                        supply = existing_supply
-                    else:
-                        supply = auto_supply
-                else:
-                    unit_price = self.get_price(item, client_name)
-                    supply = unit_price * qty
-                # 비고: 기존값 보존
-                use_remark = remark
-                if first_row and old_header_data.get('비고', '').strip():
-                    use_remark = old_header_data['비고']
-
-                # 날짜: 기존값 보존
-                use_date = today
-                if first_row and old_header_data.get('날짜', '').strip():
-                    use_date = old_header_data['날짜']
-
-                row = OrderedDict()
-                row['날짜'] = use_date if first_row else ''
-                row['의뢰번호'] = request_number if first_row else ''
-                row['업체명'] = client_name if first_row else ''
-                row['비고'] = use_remark if first_row else ''
-                row['시료수'] = sample_count if first_row else ''
-                row['항목명'] = korean
-                row['수량'] = qty
-                row['단가'] = unit_price if unit_price else ''
-                row['공급가액'] = supply if supply else ''
-                new_rows.append(row)
-                first_row = False
-
-            # 비목 (출장비 등) 추가
-            if expense_items:
-                for exp in expense_items:
-                    exp_name = exp.get('name', '').strip()
-                    exp_amount = int(exp.get('amount', 0))
-                    if not exp_name or not exp_amount:
+                        group_key = item.split('(')[0].strip()
+                    if group_key in counted:
                         continue
-                    # 이미 분석항목으로 추가된 경우 스킵
-                    if exp_name in new_item_names:
-                        continue
-                    # 기존 수동 수정값 보존
-                    if exp_name in old_item_data:
-                        old = old_item_data[exp_name]
+                    counted.add(group_key)
+
+                    korean = self.get_korean_name(item)
+                    qty = sample_count
+                    if item_sample_counts and item in item_sample_counts:
+                        qty = item_sample_counts[item]
+
+                    # 기존 수동 수정값이 있으면 보존
+                    if korean in old_item_data:
+                        old = old_item_data[korean]
+                        # 기존 단가가 자동 계산값과 다르면 수동 수정된 것 → 보존
+                        auto_price = self.get_price(item, client_name)
+                        try:
+                            existing_price = int(old['단가']) if old['단가'] else 0
+                        except (ValueError, TypeError):
+                            existing_price = 0
+
+                        if existing_price and existing_price != auto_price:
+                            unit_price = existing_price
+                        else:
+                            unit_price = auto_price
+
+                        # 기존 수량 보존 (수동 변경 가능)
+                        try:
+                            existing_qty = int(old['수량']) if old['수량'] else qty
+                        except (ValueError, TypeError):
+                            existing_qty = qty
+                        if existing_qty != qty and existing_qty > 0:
+                            qty = existing_qty
+
+                        # 기존 공급가액이 단가*수량과 다르면 수동 수정 → 보존
                         try:
                             existing_supply = int(old['공급가액']) if old['공급가액'] else 0
                         except (ValueError, TypeError):
                             existing_supply = 0
-                        if existing_supply and existing_supply != exp_amount:
-                            exp_amount = existing_supply
-                    
+
+                        auto_supply = unit_price * qty
+                        if existing_supply and existing_supply != auto_supply:
+                            supply = existing_supply
+                        else:
+                            supply = auto_supply
+                    else:
+                        unit_price = self.get_price(item, client_name)
+                        supply = unit_price * qty
+                    # 비고: 기존값 보존
+                    use_remark = remark
+                    if first_row and old_header_data.get('비고', '').strip():
+                        use_remark = old_header_data['비고']
+
+                    # 날짜: 기존값 보존 (기존에 날짜가 있으면 그대로 유지)
+                    use_date = request_date
+                    if first_row and old_header_data.get('날짜', '').strip():
+                        use_date = old_header_data['날짜']
+
                     row = OrderedDict()
-                    row['날짜'] = ''
-                    row['의뢰번호'] = ''
-                    row['업체명'] = ''
-                    row['비고'] = ''
-                    row['시료수'] = ''
-                    row['항목명'] = exp_name
-                    row['수량'] = 1
-                    row['단가'] = exp_amount
-                    row['공급가액'] = exp_amount
+                    row['날짜'] = use_date if first_row else ''
+                    row['의뢰번호'] = request_number if first_row else ''
+                    row['업체명'] = client_name if first_row else ''
+                    row['비고'] = use_remark if first_row else ''
+                    row['시료수'] = sample_count if first_row else ''
+                    row['항목명'] = korean
+                    row['수량'] = qty
+                    row['단가'] = unit_price if unit_price else ''
+                    row['공급가액'] = supply if supply else ''
                     new_rows.append(row)
-                    new_item_names.add(exp_name)
+                    first_row = False
 
-            # 기존에 있었지만 새 항목 목록에 없는 수동 추가 항목도 보존
-            new_item_names = {r['항목명'] for r in new_rows}
-            for old_row in old_rows_for_req:
-                old_item = old_row.get('항목명', '').strip()
-                if old_item and old_item not in new_item_names:
+                # 비목 (출장비 등) 추가
+                new_item_names = {r['항목명'] for r in new_rows}
+                if expense_items:
+                    for exp in expense_items:
+                        exp_name = exp.get('name', '').strip()
+                        exp_amount = int(exp.get('amount', 0))
+                        if not exp_name or not exp_amount:
+                            continue
+                        # 이미 분석항목으로 추가된 경우 스킵
+                        if exp_name in new_item_names:
+                            continue
+                        # 기존 수동 수정값 보존
+                        if exp_name in old_item_data:
+                            old = old_item_data[exp_name]
+                            try:
+                                existing_supply = int(old['공급가액']) if old['공급가액'] else 0
+                            except (ValueError, TypeError):
+                                existing_supply = 0
+                            if existing_supply and existing_supply != exp_amount:
+                                exp_amount = existing_supply
+
+                        row = OrderedDict()
+                        row['날짜'] = ''
+                        row['의뢰번호'] = ''
+                        row['업체명'] = ''
+                        row['비고'] = ''
+                        row['시료수'] = ''
+                        row['항목명'] = exp_name
+                        row['수량'] = 1
+                        row['단가'] = exp_amount
+                        row['공급가액'] = exp_amount
+                        new_rows.append(row)
+                        new_item_names.add(exp_name)
+
+                # 기존에 있었지만 새 항목 목록에 없는 수동 추가 항목도 보존
+                for old_row in old_rows_for_req:
+                    old_item = old_row.get('항목명', '').strip()
+                    if old_item and old_item not in new_item_names:
+                        row = OrderedDict()
+                        row['날짜'] = ''
+                        row['의뢰번호'] = ''
+                        row['업체명'] = ''
+                        row['비고'] = ''
+                        row['시료수'] = ''
+                        row['항목명'] = old_item
+                        row['수량'] = old_row.get('수량', '')
+                        row['단가'] = old_row.get('단가', '')
+                        row['공급가액'] = old_row.get('공급가액', '')
+                        new_rows.append(row)
+
+                # 항목이 없는 경우에도 의뢰 정보는 기록
+                if not new_rows:
                     row = OrderedDict()
-                    row['날짜'] = ''
-                    row['의뢰번호'] = ''
-                    row['업체명'] = ''
-                    row['비고'] = ''
-                    row['시료수'] = ''
-                    row['항목명'] = old_item
-                    row['수량'] = old_row.get('수량', '')
-                    row['단가'] = old_row.get('단가', '')
-                    row['공급가액'] = old_row.get('공급가액', '')
+                    row['날짜'] = request_date
+                    row['의뢰번호'] = request_number
+                    row['업체명'] = client_name
+                    row['비고'] = remark
+                    row['시료수'] = sample_count
+                    row['항목명'] = ''
+                    row['수량'] = ''
+                    row['단가'] = ''
+                    row['공급가액'] = ''
                     new_rows.append(row)
 
-            # 항목이 없는 경우에도 의뢰 정보는 기록
-            if not new_rows:
-                row = OrderedDict()
-                row['날짜'] = today
-                row['의뢰번호'] = request_number
-                row['업체명'] = client_name
-                row['비고'] = remark
-                row['시료수'] = sample_count
-                row['항목명'] = ''
-                row['수량'] = ''
-                row['단가'] = ''
-                row['공급가액'] = ''
-                new_rows.append(row)
+                # 모든 행을 합치고 날짜순으로 정렬
+                all_rows = other_rows + new_rows
 
-            all_rows = other_rows + new_rows
-            self._write_csv(self.settlement_csv, self.SETTLEMENT_FIELDS, all_rows)
-            return True
+                # 날짜순 정렬 (날짜가 없는 행은 이전 의뢰번호의 연속 행이므로 함께 이동)
+                sorted_rows = []
+                i = 0
+                while i < len(all_rows):
+                    row = all_rows[i]
+                    if row.get('의뢰번호', '').strip():
+                        # 의뢰번호가 있는 행 - 이 행과 연속된 항목 행들을 함께 수집
+                        group = [row]
+                        i += 1
+                        while i < len(all_rows) and not all_rows[i].get('의뢰번호', '').strip():
+                            group.append(all_rows[i])
+                            i += 1
+                        sorted_rows.append(group)
+                    else:
+                        # 의뢰번호가 없는데 앞에 의뢰번호 행이 없는 경우 (오류 상황)
+                        sorted_rows.append([row])
+                        i += 1
 
-        except Exception as e:
-            print(f"정산표 CSV 업데이트 오류: {e}")
-            return False
+                # 각 그룹의 첫 행(의뢰번호 행)의 날짜로 정렬
+                def get_sort_key(group):
+                    first_row = group[0]
+                    date_str = first_row.get('날짜', '').strip()
+                    if date_str:
+                        try:
+                            return datetime.strptime(date_str, '%Y-%m-%d')
+                        except:
+                            pass
+                    return datetime.min
+
+                sorted_rows.sort(key=get_sort_key)
+
+                # 그룹을 다시 평탄화
+                all_rows = []
+                for group in sorted_rows:
+                    all_rows.extend(group)
+
+                self._write_csv(self.settlement_csv, self.SETTLEMENT_FIELDS, all_rows)
+                return True
+
+            except Exception as e:
+                print(f"정산표 CSV 업데이트 오류: {e}")
+                import traceback
+                traceback.print_exc()
+                return False
+
+
 
     def _belongs_to_request(self, all_rows, row, request_number):
         """빈 의뢰번호 행이 특정 의뢰번호 그룹에 속하는지 판단"""
@@ -733,6 +811,94 @@ class CSVManager:
         except Exception as e:
             print(f"의뢰번호 체크 오류: {e}")
             return {'all_numbers': [], 'missing': [], 'duplicates': [], 'empty': 0}
+
+    def add_unreceived_request(self, request_number: str, folder_date: str = None) -> bool:
+        """미접수 의뢰번호를 정산표에 추가"""
+        try:
+            # 백업
+            if os.path.exists(self.settlement_csv):
+                shutil.copy2(self.settlement_csv, f'{self.settlement_csv}.backup')
+
+            # 의뢰번호에서 날짜 추출
+            request_date = None
+            
+            # folder_date가 제공되면 우선 사용
+            if folder_date:
+                request_date = folder_date
+            elif request_number.startswith('ENE-'):
+                match = re.match(r'ENE-(\d{2})(\d{2})(\d{2})-\d{3}', request_number)
+                if match:
+                    year = int('20' + match.group(1))
+                    month = int(match.group(2))
+                    day = int(match.group(3))
+                    request_date = f"{year}-{month:02d}-{day:02d}"
+            elif request_number.startswith('ES-DR-'):
+                match = re.match(r'ES-DR-(\d{4})-\d{3}', request_number)
+                if match:
+                    year = int(match.group(1))
+                    request_date = datetime.now().strftime('%Y-%m-%d')
+            
+            if not request_date:
+                request_date = datetime.now().strftime('%Y-%m-%d')
+
+            # 기존 데이터 읽기
+            existing = self._read_csv_safe(self.settlement_csv)
+            
+            # 미접수 행 추가
+            new_row = OrderedDict()
+            new_row['날짜'] = request_date
+            new_row['의뢰번호'] = request_number
+            new_row['업체명'] = '미접수'
+            new_row['비고'] = ''
+            new_row['시료수'] = ''
+            new_row['항목명'] = ''
+            new_row['수량'] = ''
+            new_row['단가'] = ''
+            new_row['공급가액'] = ''
+            
+            all_rows = existing + [new_row]
+            
+            # 날짜순 정렬
+            sorted_rows = []
+            i = 0
+            while i < len(all_rows):
+                row = all_rows[i]
+                if row.get('의뢰번호', '').strip():
+                    group = [row]
+                    i += 1
+                    while i < len(all_rows) and not all_rows[i].get('의뢰번호', '').strip():
+                        group.append(all_rows[i])
+                        i += 1
+                    sorted_rows.append(group)
+                else:
+                    sorted_rows.append([row])
+                    i += 1
+            
+            def get_sort_key(group):
+                first_row = group[0]
+                date_str = first_row.get('날짜', '').strip()
+                if date_str:
+                    try:
+                        return datetime.strptime(date_str, '%Y-%m-%d')
+                    except:
+                        pass
+                return datetime.min
+            
+            sorted_rows.sort(key=get_sort_key)
+            
+            all_rows = []
+            for group in sorted_rows:
+                all_rows.extend(group)
+            
+            self._write_csv(self.settlement_csv, self.SETTLEMENT_FIELDS, all_rows)
+            return True
+
+        except Exception as e:
+            print(f"미접수 추가 오류: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
+
 
     # ── 읽기/유틸 ─────────────────────────────────────────────
     def read_settlement_csv(self, limit=500):

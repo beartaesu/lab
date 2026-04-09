@@ -1068,6 +1068,31 @@ class ExcelEditor:
                             cell_val = sheet.cell(row, col).value
                             if cell_val:
                                 raw = str(cell_val).strip()
+                                
+                                # 시료명이나 메타 정보 필터링 (더 강화된 버전)
+                                # 1. 명확한 메타 정보 키워드
+                                meta_keywords = ['정량한계', '분석방법', '시험결과']
+                                if any(keyword in raw for keyword in meta_keywords):
+                                    col += 1
+                                    continue
+                                
+                                # 2. 시료명 패턴 (공장, 방류수, 원수 등)
+                                sample_keywords = ['공장', '방류수', '원수', '처리수', '유입수', '유출수']
+                                if any(keyword in raw for keyword in sample_keywords):
+                                    col += 1
+                                    continue
+                                
+                                # 3. 숫자로만 구성된 경우 (22200 같은 메모)
+                                if raw.isdigit():
+                                    col += 1
+                                    continue
+                                
+                                # 4. "혹시", "참고", "비고" 등이 포함된 메모
+                                memo_keywords = ['혹시', '참고', '비고', '메모']
+                                if any(keyword in raw for keyword in memo_keywords):
+                                    col += 1
+                                    continue
+                                
                                 # alias 매핑으로 표준 키 변환
                                 item_name = resolve_item_name(raw)
                                 # alias에서 변환되지 않은 경우 기존 파싱 fallback
@@ -1142,6 +1167,18 @@ class ExcelEditor:
                     metadata = self.get_excel_metadata(file['filepath'])
                     
                     if metadata and metadata['request_number']:
+                        # 미접수 폴더명에서 날짜 추출 (YYMMDD, ES-DR-YYYY-XXX) 형식
+                        folder_date = None
+                        if location == 'unreceived':
+                            folder_name = os.path.basename(os.path.dirname(file['filepath']))
+                            # (260330, ES-DR-2026-XXX) 형식에서 날짜 추출
+                            match = re.match(r'\((\d{2})(\d{2})(\d{2}),', folder_name)
+                            if match:
+                                year = int('20' + match.group(1))
+                                month = int(match.group(2))
+                                day = int(match.group(3))
+                                folder_date = f"{year}-{month:02d}-{day:02d}"
+                        
                         # 정산표 업데이트 (항목별 시료수 포함)
                         csv_manager.update_settlement_csv(
                             metadata['request_number'],
@@ -1149,7 +1186,8 @@ class ExcelEditor:
                             metadata['items'],
                             metadata['sample_count'],
                             location,
-                            item_sample_counts=metadata.get('item_sample_counts', {})
+                            item_sample_counts=metadata.get('item_sample_counts', {}),
+                            folder_date=folder_date
                         )
                         
                         # 항목별 카운트 (항목별 실제 시료수 사용, "-" 제외)
